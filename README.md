@@ -1,0 +1,166 @@
+# Aiverse v0.1
+
+**Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
+Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
+ditambah **chat AI gratis**.
+
+Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
+bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
+file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
+mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
+kena batas upload bot 50 MB.
+
+## Fitur v0.1
+
+- `/cari <judul>` dan bahasa biasa (`carikan avengers endgame 480`) —
+  hasil tampil sebagai tombol, ketuk untuk mengunduh.
+- `/list` — file terbaru di gudang.
+- Deep link `https://t.me/<usernamebot>?start=dl_<id>` — langsung mengunduh.
+- Auto-index: file yang masuk channel gudang langsung tercatat
+  (judul dari baris pertama caption, kualitas, ukuran, durasi).
+- Chat AI bebas + `/ai <pertanyaan>`, ingatan 6 pesan terakhir, `/lupa`.
+- Admin: `/status`, `/hapus <id/judul>`, `/index` (balas pesan file),
+  kirim file langsung ke bot untuk mengindeks.
+- Pengguna biasa tidak bisa menambahkan file; anti-spam dan anti-duplikat
+  webhook bawaan.
+
+## Arsitektur
+
+```text
+Pengguna ── Telegram ──> Webhook Vercel (api/webhook.js)
+                              │
+                              ├─ lib/aiverse.js  (otak bot, tanpa dependency)
+                              ├─ Upstash Redis   (index file + ingatan AI)
+                              ├─ Kilo AI Gateway (AI gratis tanpa key)
+                              │    atau OpenRouter :free (bila key diisi)
+                              └─ Channel gudang  (file asli, diteruskan via file_id)
+```
+
+Hosting Vercel gratis, jalan 24 jam, HP tidak perlu menyala.
+
+## Cara pasang
+
+### 1. Buat bot di BotFather
+
+Chat [@BotFather](https://t.me/BotFather), kirim `/newbot`, nama `Aiverse`,
+username misalnya `AiverseBot` (harus berakhiran `bot` dan belum dipakai).
+Simpan tokennya, **jangan kirim token ke chat mana pun**.
+
+### 2. Buat channel gudang
+
+Buat channel Telegram **privat** baru, misalnya `Aiverse Storage`, lalu
+tambahkan bot Aiverse sebagai **admin** channel itu. Tanpa status admin,
+bot tidak menerima pemberitahuan file baru.
+
+### 3. Buat index persisten (Upstash Redis gratis)
+
+Daftar di [upstash.com](https://upstash.com), buat database Redis gratis,
+salin **REST URL** dan **REST TOKEN**-nya. Tanpa ini bot tetap jalan, tapi
+index file hilang setiap server restart.
+
+### 4. Push ke GitHub dari Termux
+
+Ekstrak ZIP, lalu:
+
+```fish
+cd ~/aiverse
+git init
+git add -A
+git commit -m "Aiverse v0.1: downloader gudang channel + chat AI"
+git branch -M main
+git remote add origin https://github.com/Vyoker/aiverse.git
+git push -u origin main
+```
+
+Repo `aiverse` buat dulu di GitHub (privat disarankan). Bila nama repo lain,
+sesuaikan alamat `origin`-nya.
+
+### 5. Deploy ke Vercel + isi Environment Variables
+
+Import repo di [vercel.com](https://vercel.com), framework preset
+**Other**, tanpa build command. Isi Environment Variables:
+
+| Nama | Isi |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | token dari BotFather |
+| `ADMIN_IDS` | kosongkan dulu, diisi di langkah 7 |
+| `STORAGE_CHANNEL_ID` | kosongkan dulu, diisi di langkah 7 |
+| `UPSTASH_REDIS_REST_URL` | dari Upstash |
+| `UPSTASH_REDIS_REST_TOKEN` | dari Upstash |
+| `WEBHOOK_SECRET` | kata acak panjang bebas, catat untuk langkah 6 |
+| `AI_PROVIDER` | `kilo` (gratis tanpa key) |
+| `AI_MODEL` | `kilo-auto/free` |
+
+Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.1.0`.
+
+### 6. Pasang webhook dari Termux
+
+```fish
+cd ~/aiverse
+set -x TELEGRAM_BOT_TOKEN 'token-dari-botfather'
+set -x WEBHOOK_SECRET 'kata-rahasia-yang-sama-dengan-di-vercel'
+node scripts/set-webhook.mjs https://aiverse.vercel.app
+```
+
+Bila `node` belum ada di Termux: `pkg install nodejs`.
+Berhasil bila tampil `Bot siap: @usernamebot`.
+
+### 7. Kunci admin + channel gudang
+
+1. Chat bot-nya, ketik `/myid`, salin ID kamu.
+2. Upload satu file percobaan ke channel gudang, lalu **forward** postingan
+   itu ke bot. Bot membalas ID channel-nya.
+3. Isi `ADMIN_IDS` dan `STORAGE_CHANNEL_ID` di Vercel, lalu **Redeploy**.
+4. Ketik `/status` ke bot: harus tampil jumlah file, index persisten `ya`,
+   dan channel gudang terkunci.
+
+### 8. Isi gudang dan tes
+
+Upload file ke channel gudang dari akun pribadimu (bisa sampai 2 GB per
+file) dengan caption seperti ini supaya judulnya rapi:
+
+```text
+Title: Avengers: Endgame (2019)
+Quality: 480
+```
+
+Baris pertama caption jadi judul yang dicari pengguna. File lama yang sudah
+ada di channel sebelum bot jadi admin tidak terindeks otomatis; forward
+file-nya ke bot (sebagai admin) atau balas dengan `/index`.
+
+Tes: `/cari avengers`, ketuk tombolnya, file harus datang. Lalu chat bebas
+apa saja untuk mengetes AI-nya.
+
+## Catatan jujur
+
+- **AI gratis bisa lambat.** Kilo tanpa key teruji menjawab dalam 15–51
+  detik. Bot menampilkan pesan `Aiverse lagi mikir...` yang berubah jadi
+  jawaban. Untuk AI lebih cepat, buat key gratis di
+  [openrouter.ai](https://openrouter.ai), isi `OPENROUTER_API_KEY`,
+  `AI_PROVIDER=openrouter`, `AI_MODEL=openrouter/free`. Kode menolak model
+  OpenRouter yang bukan varian gratis.
+- **Privasi AI gratis:** model gratis bisa memakai isi chat untuk pelatihan.
+  Bot sudah memperingatkan pengguna di `/help`; jangan kirim data sensitif.
+- **Isi gudang tanggung jawab pemilik bot.** Mesin ini untuk koleksi milik
+  sendiri. Membagikan file berhak cipta ke publik bisa membuat bot dan
+  channel dilaporkan dan diblokir Telegram.
+- `/hapus` hanya menghapus dari index pencarian, file di channel gudang
+  tetap ada dan bisa diindeks ulang.
+- Batas anti-spam: 20 pesan/menit, chat AI 10/menit per pengguna.
+
+## Tes lokal
+
+```fish
+node test-local.js
+```
+
+14 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
+pencarian, unduh via tombol dan deep link, bahasa biasa, chat AI, tolak
+unggahan pengguna biasa, hak admin, dan anti-duplikat webhook.
+
+## Rencana modul berikutnya
+
+Belum dikerjakan, menunggu keputusan: pencari web, pengingat, pembuat
+caption/poster, statistik pengguna, dan mode grup. Satu modul sekali jalan,
+diuji dulu sebelum rilis.
