@@ -1,8 +1,8 @@
-# Aiverse v0.2.0
+# Aiverse v0.2.1
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
-ditambah **chat AI gratis** dan **Mini App katalog** (v0.2.0).
+ditambah **chat AI gratis** dan **Mini App katalog** (v0.2.1).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -10,7 +10,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.2.0
+## Fitur v0.2.1
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -18,6 +18,10 @@ kena batas upload bot 50 MB.
   File tidak ketemu bisa di-**Request** ke admin. Identitas pengguna
   divalidasi server dari initData Telegram; katalog tidak membocorkan
   `file_id`, poster thumbnail dilayani proxy bertanda tangan berumur pendek.
+  Header katalog memakai foto profil bot asli (dilayani `/api/avatar`
+  dari server, token tidak bocor) dengan background aurora beranimasi,
+  bintang berkelip, kartu kaca, dan skeleton saat memuat — animasi
+  ringan dan mati bila perangkat meminta reduced-motion.
 - `/cari <judul>` dan bahasa biasa (`carikan avengers endgame 480`) —
   hasil tampil sebagai tombol, ketuk untuk mengunduh.
 - `/list` — file terbaru di gudang.
@@ -105,7 +109,7 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.2.0`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.2.1`.
 Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
 menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
 `MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).
@@ -172,12 +176,13 @@ apa saja untuk mengetes AI-nya.
 node test-local.js
 ```
 
-22 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
+23 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
 pencarian, unduh via tombol dan deep link, bahasa biasa, chat AI, tolak
 unggahan pengguna biasa, hak admin, anti-duplikat webhook, kategori +
 thumbnail, validasi initData Mini App, katalog aman tanpa `file_id`,
 proxy poster bertanda tangan, kirim file dan request dari katalog,
-serta tombol web_app di `/start` dan `/katalog`.
+tombol web_app di `/start` dan `/katalog`, serta PP bot `/api/avatar`
+dan background animasi katalog.
 
 ## Rencana modul berikutnya
 

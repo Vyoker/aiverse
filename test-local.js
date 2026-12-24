@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.2.0 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.2.1 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -259,7 +259,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.2.0"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.2.1"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -345,7 +345,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.2.0");
+assert.equal(listRes.body.version, "0.2.1");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -390,10 +390,34 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.2.0"));
+assert.ok(MINIAPP_HTML.includes("v0.2.1"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
 console.log("lulus 22: perintah /katalog dan halaman Mini App");
 
-console.log("\nSemua tes Aiverse v0.2.0 lulus.");
+// 23. PP bot asli lewat serveAvatar + background animasi katalog
+const avatar = await bot.serveAvatar();
+assert.ok(avatar, "avatar PP bot harus tersedia");
+assert.equal(avatar.contentType, "image/jpeg");
+assert.equal(avatar.buffer.toString(), "JPEG-POSTER");
+assert.ok(!JSON.stringify({ ct: avatar.contentType }).includes("test-token"));
+// PP tidak ada: serveAvatar null, frontend fallback logo gradasi
+mockBotPhoto = false;
+const botAvatarKosong = createBot({
+  env: { TELEGRAM_BOT_TOKEN: "123456:test-token", ADMIN_IDS: String(ADMIN) },
+  fetchImpl: mockFetch,
+});
+assert.equal(await botAvatarKosong.serveAvatar(), null);
+mockBotPhoto = true;
+// Halaman memakai endpoint avatar + animasi + reduced-motion + fallback
+assert.ok(MINIAPP_HTML.includes('src="/api/avatar"'), "header harus memakai PP bot");
+assert.ok(MINIAPP_HTML.includes("onerror=\"this.remove()\""), "fallback PP gagal harus ada");
+assert.ok(MINIAPP_HTML.includes("@keyframes drift1"), "animasi aurora harus ada");
+assert.ok(MINIAPP_HTML.includes("@keyframes twinkle"), "animasi bintang harus ada");
+assert.ok(MINIAPP_HTML.includes("@keyframes cardin"), "animasi masuk kartu harus ada");
+assert.ok(MINIAPP_HTML.includes("prefers-reduced-motion"), "reduced-motion harus dihormati");
+assert.ok(!MINIAPP_HTML.includes("test-token"), "halaman tidak boleh mengandung token");
+console.log("lulus 23: PP bot avatar dan background animasi katalog");
+
+console.log("\nSemua tes Aiverse v0.2.1 lulus.");
