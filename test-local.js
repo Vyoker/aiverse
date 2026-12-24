@@ -224,4 +224,23 @@ await bot.handleUpdate(dup);
 assert.equal(calls.filter((c) => c.method === "sendMessage").length, 1);
 console.log("lulus 14: webhook duplikat tidak diproses dua kali");
 
-console.log("\nSemua tes Aiverse v0.1 lulus.");
+// 15. Tree pendek + status ringkas + judul bersih dari penanda kualitas
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "", {
+  document: { file_id: "FILE_BC", file_unique_id: "uniq-bc", file_name: "blackclover-s2-11-480p.mkv", file_size: 78970880 },
+}));
+const indexedText = lastCall("sendMessage").body.text;
+assert.ok(indexedText.includes("├ blackclover-s2-11 [480]"), indexedText);
+assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/status"));
+const statusText = lastCall("sendMessage").body.text;
+assert.ok(statusText.includes("Status Aiverse v0.1.6"), statusText);
+assert.ok(statusText.includes("├ File: "), statusText);
+assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
+assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
+assert.ok(statusText.includes("└ AI: kilo-auto/free"), statusText);
+assert.ok(!statusText.includes("├──") && !statusText.includes("└──"), statusText);
+console.log("lulus 15: tree pendek dan status ringkas");
+
+console.log("\nSemua tes Aiverse v0.1.6 lulus.");
