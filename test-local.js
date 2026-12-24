@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.3.0 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.3.1 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -262,7 +262,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.3.0"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.3.1"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -349,7 +349,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.3.0");
+assert.equal(listRes.body.version, "0.3.1");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -394,7 +394,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.3.0"));
+assert.ok(MINIAPP_HTML.includes("v0.3.1"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -548,4 +548,30 @@ assert.ok(lastCall("sendMessage").body.text.includes("STUDIO_CHANNEL_ID"));
 assert.ok(lastCall("sendMessage").body.text.includes(String(STUDIO_CHANNEL)));
 console.log("lulus 28: ID channel Studio bisa ditemukan lewat forward");
 
-console.log("\nSemua tes Aiverse v0.3.0 lulus.");
+// 29. Hasil diupload balik ke channel Studio menutup job, bukan antrean baru
+calls.length = 0;
+await bot.handleUpdate({
+  channel_post: {
+    message_id: 60,
+    chat: { id: STUDIO_CHANNEL, type: "channel", title: "Aiverse Studio Storage" },
+    video: {
+      file_id: "FILE_HASIL_BALIK", file_unique_id: "uniq-hasil-balik",
+      file_name: "short-final.mp4", mime_type: "video/mp4", file_size: 12000000,
+      duration: 48, width: 1080, height: 1920,
+    },
+    caption: `Hasil: ${studioJobId}\nJudul Hasil: Lagi Latihan, Zombie Datang!`,
+  },
+});
+jobs = await bot.store.allJobs();
+assert.equal(jobs.length, 1, "hasil balik tidak boleh membuat job baru");
+assert.equal(jobs[0].status, "selesai");
+assert.equal(jobs[0].resultFileId, "FILE_HASIL_BALIK");
+assert.equal(jobs[0].resultTitle, "Lagi Latihan, Zombie Datang!");
+assert.ok(calls.some((c) => c.method === "sendMessage" && c.body.text.includes("Hasil Studio selesai")));
+assert.equal(lastCall("sendVideo").body.video, "FILE_HASIL_BALIK");
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/hasil"));
+assert.equal(lastCall("sendVideo").body.video, "FILE_HASIL_BALIK");
+console.log("lulus 29: hasil balik ke channel Studio menutup job");
+
+console.log("\nSemua tes Aiverse v0.3.1 lulus.");
