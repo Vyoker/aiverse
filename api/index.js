@@ -7,5 +7,6 @@ export default function handler(req, res) {
     version: VERSION,
     webhook: "/api/webhook",
     miniapp: "/api/app",
+    studio: "/api/studio",
   });
 }

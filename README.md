@@ -1,8 +1,9 @@
-# Aiverse v0.2.1
+# Aiverse v0.3.0
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
-ditambah **chat AI gratis** dan **Mini App katalog** (v0.2.1).
+ditambah **chat AI gratis**, **Mini App katalog**, dan **Studio
+produksi konten** (v0.3.0).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -10,7 +11,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.2.1
+## Fitur v0.3.0
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -31,6 +32,18 @@ kena batas upload bot 50 MB.
   thumbnail poster). Kategori ditebak dari jenis file/judul, atau dipaksa
   lewat baris caption `Kategori: Anime`.
 - Chat AI bebas + `/ai <pertanyaan>`, ingatan 6 pesan terakhir, `/lupa`.
+- **Studio produksi konten** (khusus admin) — `/studio`, `/antrean`,
+  `/hasil`. Rekaman gameplay yang diupload ke channel privat
+  **Aiverse Studio Storage** (bot jadi admin, kirim sebagai File/Dokumen
+  supaya tidak dikompres) otomatis masuk antrean produksi di Upstash,
+  terpisah dari katalog file. Caption rekaman memakai baris
+  `Judul:`, `Game:`, `Misi:`, `Output:` (`panjang`, `short`, atau
+  `panjang+short`), dan `Catatan:` (timestamp momen penting).
+  Dapur produksi di komputer Muse membaca antrean dan mengubah status
+  job (`antrean → dibedah → naskah → voice → editing → selesai`) lewat
+  API worker `POST /api/studio` yang dilindungi header
+  `x-studio-secret` = env `STUDIO_WORKER_SECRET`; admin diberi tahu
+  setiap status berubah dan menerima video hasil saat selesai.
 - Admin: `/status`, `/hapus <id/judul>`, `/index` (balas pesan file),
   kirim file langsung ke bot untuk mengindeks.
 - Pengguna biasa tidak bisa menambahkan file; anti-spam dan anti-duplikat
@@ -102,6 +115,8 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `TELEGRAM_BOT_TOKEN` | token dari BotFather |
 | `ADMIN_IDS` | kosongkan dulu, diisi di langkah 7 |
 | `STORAGE_CHANNEL_ID` | kosongkan dulu, diisi di langkah 7 |
+| `STUDIO_CHANNEL_ID` | ID channel rekaman Studio, kosongkan dulu |
+| `STUDIO_WORKER_SECRET` | kata acak panjang untuk API worker Studio |
 | `UPSTASH_REDIS_REST_URL` | dari Upstash |
 | `UPSTASH_REDIS_REST_TOKEN` | dari Upstash |
 | `WEBHOOK_SECRET` | kata acak panjang bebas, catat untuk langkah 6 |
@@ -109,7 +124,7 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.2.1`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.3.0`.
 Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
 menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
 `MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).
@@ -176,13 +191,16 @@ apa saja untuk mengetes AI-nya.
 node test-local.js
 ```
 
-23 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
+28 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
 pencarian, unduh via tombol dan deep link, bahasa biasa, chat AI, tolak
 unggahan pengguna biasa, hak admin, anti-duplikat webhook, kategori +
 thumbnail, validasi initData Mini App, katalog aman tanpa `file_id`,
 proxy poster bertanda tangan, kirim file dan request dari katalog,
-tombol web_app di `/start` dan `/katalog`, serta PP bot `/api/avatar`
-dan background animasi katalog.
+tombol web_app di `/start` dan `/katalog`, PP bot `/api/avatar`
+dan background animasi katalog, serta Studio: caption rekaman,
+antrean channel Studio terpisah dari katalog, menu khusus admin,
+API worker ber-secret, pengiriman hasil, dan edit caption yang tidak
+mengulang produksi.
 
 ## Rencana modul berikutnya
 
