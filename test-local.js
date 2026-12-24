@@ -8,6 +8,7 @@ const USER = 222;
 const CHANNEL = -100999;
 
 const calls = []; // panggilan Telegram yang tertangkap mock
+let mockBotPhoto = true;
 const redisData = new Map(); // hash/kv mock Upstash
 
 async function mockFetch(url, opts = {}) {
@@ -15,6 +16,12 @@ async function mockFetch(url, opts = {}) {
   if (String(url).includes("api.telegram.org")) {
     const method = String(url).split("/").pop();
     calls.push({ method, body });
+    if (method === "getUserProfilePhotos") {
+      const result = mockBotPhoto
+        ? { total_count: 1, photos: [[{ file_id: "PP_KECIL" }, { file_id: "PP_AIVERSE" }]] }
+        : { total_count: 0, photos: [] };
+      return { ok: true, status: 200, json: async () => ({ ok: true, result }) };
+    }
     return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: 1 } }) };
   }
   if (String(url).includes("ai-gateway.kilo.ai")) {
@@ -59,7 +66,7 @@ async function mockFetch(url, opts = {}) {
 
 const bot = createBot({
   env: {
-    TELEGRAM_BOT_TOKEN: "test-token",
+    TELEGRAM_BOT_TOKEN: "123456:test-token",
     ADMIN_IDS: String(ADMIN),
     STORAGE_CHANNEL_ID: String(CHANNEL),
     UPSTASH_REDIS_REST_URL: "https://mock.upstash.io",
@@ -235,7 +242,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.1.6"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.1.7"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -243,4 +250,25 @@ assert.ok(statusText.includes("└ AI: kilo-auto/free"), statusText);
 assert.ok(!statusText.includes("├──") && !statusText.includes("└──"), statusText);
 console.log("lulus 15: tree pendek dan status ringkas");
 
-console.log("\nSemua tes Aiverse v0.1.6 lulus.");
+// 16. Setiap /start dibuka foto PP bot + caption tree + tombol
+calls.length = 0;
+await bot.handleUpdate(msg(USER, "/start"));
+const startPhoto = lastCall("sendPhoto");
+assert.ok(startPhoto, "/start harus mengirim foto");
+assert.equal(startPhoto.body.photo, "PP_AIVERSE");
+assert.ok(startPhoto.body.caption.includes("Assistant Intelligent Multiverse"));
+assert.ok(startPhoto.body.caption.includes("└ ketik bebas — tanya AI"));
+assert.equal(startPhoto.body.reply_markup.inline_keyboard[0].length, 2);
+// PP tidak ada: /start tetap dijawab teks, tidak error
+mockBotPhoto = false;
+calls.length = 0;
+const botTanpaPp = createBot({
+  env: { TELEGRAM_BOT_TOKEN: "123456:test-token", ADMIN_IDS: String(ADMIN) },
+  fetchImpl: mockFetch,
+});
+await botTanpaPp.handleUpdate(msg(333, "/start"));
+assert.ok(lastCall("sendMessage").body.text.includes("Aiverse"));
+mockBotPhoto = true;
+console.log("lulus 16: /start berfoto PP dengan cadangan teks");
+
+console.log("\nSemua tes Aiverse v0.1.7 lulus.");
