@@ -1,7 +1,7 @@
 // Tes lokal Aiverse v0.1 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
-import { createBot, extractFile, parseSearchIntent, searchFiles } from "./lib/aiverse.js";
+import { createBot, extractFile, mdToHtml, parseSearchIntent, searchFiles } from "./lib/aiverse.js";
 
 const ADMIN = 111;
 const USER = 222;
@@ -191,7 +191,8 @@ console.log("lulus 10: /hapus terkunci admin");
 assert.equal(searchFiles(files, "film yang tidak ada sama sekali").length, 0);
 calls.length = 0;
 await bot.handleUpdate(msg(USER, "/cari film yang tidak ada sama sekali"));
-assert.ok(lastCall("sendMessage").body.text.includes("Tidak ketemu"));
+assert.ok(lastCall("sendMessage").body.text.includes("tidak ketemu"));
+assert.equal(mdToHtml("**tebal** dan `kode` <x>"), "<b>tebal</b> dan <code>kode</code> &lt;x&gt;");
 console.log("lulus 11: hasil kosong dijawab jujur");
 
 // 12. Forward dari channel memberi tahu ID channel gudang
