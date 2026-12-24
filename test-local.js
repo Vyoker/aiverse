@@ -22,7 +22,7 @@ async function mockFetch(url, opts = {}) {
     calls.push({ method: "downloadFile", body: { url: String(url) } });
     return {
       ok: true, status: 200,
-      headers: { get: () => "image/jpeg" },
+      headers: { get: () => "application/octet-stream" },
       arrayBuffer: async () => new TextEncoder().encode("JPEG-POSTER").buffer,
       json: async () => ({}),
     };
