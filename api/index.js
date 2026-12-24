@@ -6,5 +6,6 @@ export default function handler(req, res) {
     service: "Aiverse — Assistant Intelligent Multiverse",
     version: VERSION,
     webhook: "/api/webhook",
+    miniapp: "/api/app",
   });
 }

@@ -1,8 +1,8 @@
-# Aiverse v0.1
+# Aiverse v0.2.0
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
-ditambah **chat AI gratis**.
+ditambah **chat AI gratis** dan **Mini App katalog** (v0.2.0).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -10,14 +10,22 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.1
+## Fitur v0.2.0
 
+- **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
+  `/katalog`: grid poster 2 kolom, pencarian, chip kategori
+  Film/Anime/Musik/Dokumen/APK, ketuk kartu lalu **Kirim ke chat saya**.
+  File tidak ketemu bisa di-**Request** ke admin. Identitas pengguna
+  divalidasi server dari initData Telegram; katalog tidak membocorkan
+  `file_id`, poster thumbnail dilayani proxy bertanda tangan berumur pendek.
 - `/cari <judul>` dan bahasa biasa (`carikan avengers endgame 480`) —
   hasil tampil sebagai tombol, ketuk untuk mengunduh.
 - `/list` — file terbaru di gudang.
 - Deep link `https://t.me/<usernamebot>?start=dl_<id>` — langsung mengunduh.
 - Auto-index: file yang masuk channel gudang langsung tercatat
-  (judul dari baris pertama caption, kualitas, ukuran, durasi).
+  (judul dari baris pertama caption, kualitas, ukuran, durasi, kategori,
+  thumbnail poster). Kategori ditebak dari jenis file/judul, atau dipaksa
+  lewat baris caption `Kategori: Anime`.
 - Chat AI bebas + `/ai <pertanyaan>`, ingatan 6 pesan terakhir, `/lupa`.
 - Admin: `/status`, `/hapus <id/judul>`, `/index` (balas pesan file),
   kirim file langsung ke bot untuk mengindeks.
@@ -72,8 +80,13 @@ git remote add origin https://github.com/Vyoker/aiverse.git
 git push -u origin main
 ```
 
-Repo `aiverse` buat dulu di GitHub (privat disarankan). Bila nama repo lain,
-sesuaikan alamat `origin`-nya.
+Repo `aiverse` buat dulu di GitHub (privat disarankan) **tanpa** README,
+license, dan .gitignore bawaan, supaya push pertama tidak ditolak
+`fetch first`. Bila repo terlanjur punya commit awal bawaan dan isinya
+memang belum penting, cek dulu dengan `git fetch origin` dan
+`git log --oneline origin/main -3`, lalu timpa dengan
+`git push --force-with-lease -u origin main`.
+Bila nama repo lain, sesuaikan alamat `origin`-nya.
 
 ### 5. Deploy ke Vercel + isi Environment Variables
 
@@ -92,7 +105,10 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.1.0`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.2.0`.
+Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
+menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
+`MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).
 
 ### 6. Pasang webhook dari Termux
 
@@ -123,6 +139,7 @@ file) dengan caption seperti ini supaya judulnya rapi:
 ```text
 Title: Avengers: Endgame (2019)
 Quality: 480
+Kategori: Film
 ```
 
 Baris pertama caption jadi judul yang dicari pengguna. File lama yang sudah
@@ -155,12 +172,15 @@ apa saja untuk mengetes AI-nya.
 node test-local.js
 ```
 
-14 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
+22 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
 pencarian, unduh via tombol dan deep link, bahasa biasa, chat AI, tolak
-unggahan pengguna biasa, hak admin, dan anti-duplikat webhook.
+unggahan pengguna biasa, hak admin, anti-duplikat webhook, kategori +
+thumbnail, validasi initData Mini App, katalog aman tanpa `file_id`,
+proxy poster bertanda tangan, kirim file dan request dari katalog,
+serta tombol web_app di `/start` dan `/katalog`.
 
 ## Rencana modul berikutnya
 
-Belum dikerjakan, menunggu keputusan: pencari web, pengingat, pembuat
-caption/poster, statistik pengguna, dan mode grup. Satu modul sekali jalan,
-diuji dulu sebelum rilis.
+Belum dikerjakan, menunggu keputusan: downloader link YT/TikTok/IG,
+pencari web, pengingat, pembuat caption/poster, statistik pengguna, dan
+mode grup. Satu modul sekali jalan, diuji dulu sebelum rilis.

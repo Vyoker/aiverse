@@ -1,7 +1,12 @@
-// Tes lokal Aiverse v0.1 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.2.0 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
-import { createBot, extractFile, mdToHtml, parseSearchIntent, searchFiles } from "./lib/aiverse.js";
+import { createHmac } from "node:crypto";
+import {
+  createBot, extractFile, guessCategory, mdToHtml, parseSearchIntent,
+  searchFiles, validateInitData,
+} from "./lib/aiverse.js";
+import { MINIAPP_HTML } from "./lib/miniapp-page.js";
 
 const ADMIN = 111;
 const USER = 222;
@@ -13,6 +18,15 @@ const redisData = new Map(); // hash/kv mock Upstash
 
 async function mockFetch(url, opts = {}) {
   const body = opts.body ? JSON.parse(opts.body) : {};
+  if (String(url).includes("api.telegram.org/file/bot")) {
+    calls.push({ method: "downloadFile", body: { url: String(url) } });
+    return {
+      ok: true, status: 200,
+      headers: { get: () => "image/jpeg" },
+      arrayBuffer: async () => new TextEncoder().encode("JPEG-POSTER").buffer,
+      json: async () => ({}),
+    };
+  }
   if (String(url).includes("api.telegram.org")) {
     const method = String(url).split("/").pop();
     calls.push({ method, body });
@@ -21,6 +35,9 @@ async function mockFetch(url, opts = {}) {
         ? { total_count: 1, photos: [[{ file_id: "PP_KECIL" }, { file_id: "PP_AIVERSE" }]] }
         : { total_count: 0, photos: [] };
       return { ok: true, status: 200, json: async () => ({ ok: true, result }) };
+    }
+    if (method === "getFile") {
+      return { ok: true, status: 200, json: async () => ({ ok: true, result: { file_path: "photos/poster.jpg" } }) };
     }
     return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: 1 } }) };
   }
@@ -242,7 +259,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.1.7"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.2.0"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -258,7 +275,12 @@ assert.ok(startPhoto, "/start harus mengirim foto");
 assert.equal(startPhoto.body.photo, "PP_AIVERSE");
 assert.ok(startPhoto.body.caption.includes("Assistant Intelligent Multiverse"));
 assert.ok(startPhoto.body.caption.includes("└ ketik bebas — tanya AI"));
-assert.equal(startPhoto.body.reply_markup.inline_keyboard[0].length, 2);
+assert.equal(startPhoto.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
+assert.equal(
+  startPhoto.body.reply_markup.inline_keyboard[0][0].web_app.url,
+  "https://aiverse-six.vercel.app/api/app",
+);
+assert.equal(startPhoto.body.reply_markup.inline_keyboard[1].length, 2);
 // PP tidak ada: /start tetap dijawab teks, tidak error
 mockBotPhoto = false;
 calls.length = 0;
@@ -271,4 +293,107 @@ assert.ok(lastCall("sendMessage").body.text.includes("Aiverse"));
 mockBotPhoto = true;
 console.log("lulus 16: /start berfoto PP dengan cadangan teks");
 
-console.log("\nSemua tes Aiverse v0.1.7 lulus.");
+// 17. Kategori + thumbnail terekstrak; caption Kategori menang
+const animeFile = extractFile({
+  chat: { id: CHANNEL }, message_id: 20,
+  video: {
+    file_id: "FILE_ANIME", file_unique_id: "uniq-anime",
+    file_name: "judul-apa-saja.mkv", mime_type: "video/x-matroska",
+    file_size: 200000000, width: 1280, height: 720, duration: 1400,
+    thumbnail: { file_id: "THUMB_ANIME", file_unique_id: "uthumb", width: 320, height: 180 },
+  },
+  caption: "Title: Judul Apa Saja\nQuality: 720\nKategori: Anime",
+});
+assert.equal(animeFile.category, "Anime");
+assert.equal(animeFile.thumbFileId, "THUMB_ANIME");
+await bot.store.putFile(animeFile);
+assert.equal(guessCategory({ kind: "document", fileName: "game.apk" }), "APK");
+assert.equal(guessCategory({ kind: "audio", fileName: "lagu.mp3" }), "Musik");
+assert.equal(guessCategory({ kind: "document", fileName: "buku.pdf" }), "Dokumen");
+assert.equal(guessCategory({ kind: "video", title: "Black Clover S2 E11" }), "Anime");
+assert.equal(guessCategory({ kind: "video", title: "Avengers Endgame" }), "Film");
+// File lama tanpa kategori/thumbnail tetap bisa ditebak kategorinya
+assert.equal(guessCategory({ kind: "video", title: "Film Lama", category: null }), "Film");
+console.log("lulus 17: kategori dan thumbnail katalog");
+
+// Pembuat initData sah seperti yang dikirim Telegram Mini App
+function makeInitData(user, token = "123456:test-token", authDate = Math.floor(Date.now() / 1000)) {
+  const params = new URLSearchParams({
+    auth_date: String(authDate),
+    query_id: "AAEtest",
+    user: JSON.stringify(user),
+  });
+  const pairs = [...params.entries()].map(([k, v]) => `${k}=${v}`).sort();
+  const secret = createHmac("sha256", "WebAppData").update(token).digest();
+  const hash = createHmac("sha256", secret).update(pairs.join("\n")).digest("hex");
+  params.set("hash", hash);
+  return params.toString();
+}
+const userInit = makeInitData({ id: USER, first_name: "Tes", username: "tesuser" });
+
+// 18. initData sah diterima, palsu/kedaluwarsa ditolak
+assert.equal(validateInitData(userInit, "123456:test-token")?.id, USER);
+assert.equal(validateInitData(userInit, "token-lain"), null);
+assert.equal(validateInitData(userInit.replace("Tes", "Hax"), "123456:test-token"), null);
+assert.equal(
+  validateInitData(makeInitData({ id: USER }, "123456:test-token", Math.floor(Date.now() / 1000) - 90000), "123456:test-token"),
+  null,
+);
+assert.equal(validateInitData("", "123456:test-token"), null);
+console.log("lulus 18: validasi initData Mini App");
+
+// 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
+const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
+assert.equal(listRes.status, 200);
+assert.equal(listRes.body.version, "0.2.0");
+const listJson = JSON.stringify(listRes.body);
+assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
+assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
+const animeItem = listRes.body.files.find((f) => f.id === animeFile.id);
+assert.equal(animeItem.category, "Anime");
+assert.ok(animeItem.poster.startsWith("/api/thumb?f="), animeItem.poster);
+const badList = await bot.handleCatalog({ initData: "palsu", action: "list" });
+assert.equal(badList.status, 401);
+// Proxy poster: tanda tangan sah melayani gambar, palsu ditolak
+const posterUrl = new URL(animeItem.poster, "https://contoh.test");
+const thumb = await bot.serveThumb(Object.fromEntries(posterUrl.searchParams));
+assert.equal(thumb.contentType, "image/jpeg");
+assert.equal(thumb.buffer.toString(), "JPEG-POSTER");
+assert.equal(await bot.serveThumb({ f: animeFile.id, exp: posterUrl.searchParams.get("exp"), sig: "palsu" }), null);
+console.log("lulus 19: katalog aman dan proxy poster bertanda tangan");
+
+// 20. Aksi send mengantar file ke chat pribadi pengguna
+calls.length = 0;
+const sendRes = await bot.handleCatalog({ initData: userInit, action: "send", fileId: animeFile.id });
+assert.equal(sendRes.status, 200);
+assert.equal(lastCall("sendVideo").body.chat_id, USER);
+assert.equal(lastCall("sendVideo").body.video, "FILE_ANIME");
+const send404 = await bot.handleCatalog({ initData: userInit, action: "send", fileId: "tidak-ada" });
+assert.equal(send404.status, 404);
+console.log("lulus 20: katalog mengirim file ke pengguna");
+
+// 21. Request file diteruskan ke admin
+calls.length = 0;
+const reqRes = await bot.handleCatalog({ initData: userInit, action: "request", title: "Film <b>Baru</b>" });
+assert.equal(reqRes.status, 200);
+const adminMsg = calls.find((c) => c.method === "sendMessage" && c.body.chat_id === String(ADMIN));
+assert.ok(adminMsg, "admin harus menerima request");
+assert.ok(adminMsg.body.text.includes("Film &lt;b&gt;Baru&lt;/b&gt;"), adminMsg.body.text);
+const reqBad = await bot.handleCatalog({ initData: "palsu", action: "request", title: "X" });
+assert.equal(reqBad.status, 401);
+console.log("lulus 21: request file sampai ke admin");
+
+// 22. /katalog memberi tombol web_app; halaman Mini App utuh
+calls.length = 0;
+await bot.handleUpdate(msg(USER, "/katalog"));
+const katalogMsg = lastCall("sendMessage");
+assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
+assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
+assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
+assert.ok(MINIAPP_HTML.includes("v0.2.0"));
+assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
+assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
+assert.ok(MINIAPP_HTML.includes("Request file"));
+console.log("lulus 22: perintah /katalog dan halaman Mini App");
+
+console.log("\nSemua tes Aiverse v0.2.0 lulus.");

@@ -1,5 +1,5 @@
 {
-  "description": "Aiverse — Assistant Intelligent Multiverse. Bot Telegram downloader dari gudang channel sendiri + chat AI gratis.",
+  "description": "Aiverse — Assistant Intelligent Multiverse. Bot Telegram downloader dari gudang channel sendiri + chat AI gratis + Mini App katalog.",
   "engines": {
     "node": ">=18"
   },
@@ -10,5 +10,5 @@
     "test": "node test-local.js"
   },
   "type": "module",
-  "version": "0.1.7"
+  "version": "0.2.0"
 }
