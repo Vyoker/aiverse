@@ -1,9 +1,9 @@
-// Tes lokal Aiverse v0.3.2 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.3.3 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
 import {
-  createBot, extractFile, guessCategory, mdToHtml, parseSearchIntent, parseStudioCaption,
+  createBot, extractFile, guessCategory, mdToHtml, parseScheduleIntent, parseSearchIntent, parseStudioCaption,
   searchFiles, validateInitData,
 } from "./lib/aiverse.js";
 import { MINIAPP_HTML } from "./lib/miniapp-page.js";
@@ -262,7 +262,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.3.2"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.3.3"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -349,7 +349,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.3.2");
+assert.equal(listRes.body.version, "0.3.3");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -394,7 +394,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.3.2"));
+assert.ok(MINIAPP_HTML.includes("v0.3.3"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -639,11 +639,12 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.3.2");
+assert.equal(signal.body.version, "0.3.3");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
+assert.deepEqual(signal.body.jadwal, []);
 assert.deepEqual(signal.body.counts, {
-  total: 2, antrean: 1, preview: 0, revisi: 1, disetujui: 0, selesai: 0, gagal: 0,
+  total: 2, antrean: 1, preview: 0, revisi: 1, disetujui: 0, jadwal: 0, selesai: 0, gagal: 0,
 });
 const signalJson = JSON.stringify(signal.body);
 assert.ok(!signalJson.includes("Hari Kedua Rahasia"), signalJson);
@@ -722,4 +723,49 @@ assert.deepEqual(
 );
 console.log("lulus 34: API worker preview mengirim video bertombol");
 
-console.log("\nSemua tes Aiverse v0.3.2 lulus.");
+// 35. Perintah jadwal bahasa biasa dikenali sebelum chat AI generik
+const jumatMalam = new Date("2026-12-25T14:14:00.000Z"); // 21.14 WIB
+const selasa = parseScheduleIntent("Jadwal hari selasa jam 11 pagi di 3 platform", jumatMalam);
+assert.equal(selasa.scheduleAt, "2026-12-29T04:00:00.000Z");
+assert.deepEqual(selasa.platforms, ["youtube", "tiktok", "threads"]);
+assert.equal(selasa.label, "Selasa, 29 Desember 2026 pukul 11.00 WIB");
+const besokMalam = parseScheduleIntent("jadwalkan besok jam 19 malam di youtube dan tiktok", jumatMalam);
+assert.equal(besokMalam.scheduleAt, "2026-12-26T12:00:00.000Z");
+assert.deepEqual(besokMalam.platforms, ["youtube", "tiktok"]);
+const eksplisit = parseScheduleIntent("jadwal 29 desember 2026 jam 11.00 semua platform", jumatMalam);
+assert.equal(eksplisit.scheduleAt, "2026-12-29T04:00:00.000Z");
+assert.equal(parseScheduleIntent("jadwal siaran tv apa malam ini", jumatMalam), null);
+assert.equal(parseScheduleIntent("halo apa kabar", jumatMalam), null);
+// Non-admin tidak bisa menjadwalkan job yang sudah disetujui
+calls.length = 0;
+await bot.handleUpdate(msg(USER, "Jadwal hari selasa jam 11 pagi di 3 platform"));
+assert.ok(lastCall("sendMessage").body.text.includes("khusus admin"));
+assert.equal((await bot.store.getJob(studioJobId)).status, "disetujui");
+// Admin: kalimat persis Alfi -> status jadwal + konfirmasi tree pendek
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "Jadwal hari selasa jam 11 pagi di 3 platform"));
+const scheduledJob = await bot.store.getJob(studioJobId);
+assert.equal(scheduledJob.status, "jadwal");
+assert.deepEqual(scheduledJob.platforms, ["youtube", "tiktok", "threads"]);
+assert.ok(scheduledJob.scheduleAt.endsWith("T04:00:00.000Z"), scheduledJob.scheduleAt);
+const scheduleText = lastCall("sendMessage").body.text;
+assert.ok(scheduleText.includes("Jadwal Studio diterima"), scheduleText);
+assert.ok(scheduleText.includes("Selasa"), scheduleText);
+assert.ok(scheduleText.includes("pukul 11.00 WIB"), scheduleText);
+assert.ok(scheduleText.includes("YouTube + TikTok + Threads"), scheduleText);
+assert.ok(scheduleText.includes("menunggu penjadwalan"), scheduleText);
+// Sinyal mengekspos job jadwal: ID + scheduleAt + platforms saja
+const signal2 = await bot.handleStudioSignal();
+assert.equal(signal2.body.counts.jadwal, 1);
+assert.equal(signal2.body.jadwal.length, 1);
+assert.equal(signal2.body.jadwal[0].id, studioJobId);
+assert.equal(signal2.body.jadwal[0].scheduleAt, scheduledJob.scheduleAt);
+assert.deepEqual(signal2.body.jadwal[0].platforms, ["youtube", "tiktok", "threads"]);
+assert.ok(!JSON.stringify(signal2.body).includes("Lagi Latihan"));
+// Perintah kedua: tidak ada lagi job disetujui -> jawaban jujur
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "Jadwal hari rabu jam 11 pagi di 3 platform"));
+assert.ok(lastCall("sendMessage").body.text.includes("tidak ada hasil yang menunggu jadwal"));
+console.log("lulus 35: perintah jadwal bahasa biasa jalan, non-admin ditolak");
+
+console.log("\nSemua tes Aiverse v0.3.3 lulus.");
