@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.3.1 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.3.2 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -262,7 +262,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.3.1"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.3.2"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -349,7 +349,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.3.1");
+assert.equal(listRes.body.version, "0.3.2");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -394,7 +394,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.3.1"));
+assert.ok(MINIAPP_HTML.includes("v0.3.2"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -509,7 +509,7 @@ assert.equal(updWorker.body.job.status, "dibedah");
 assert.ok(calls.some((c) => c.method === "sendMessage" && c.body.text.includes("Studio: Dibedah")));
 console.log("lulus 26: API worker Studio ber-secret");
 
-// 27. Selesai + hasil terkirim; edit caption tidak mengulang produksi
+// 27. Jalur lama API worker status selesai tetap berfungsi; edit caption aman
 calls.length = 0;
 const doneWorker = await bot.handleStudioApi({
   secret: "studio-secret-test", action: "update", jobId: studioJobId,
@@ -537,7 +537,7 @@ jobs = await bot.store.allJobs();
 assert.equal(jobs.length, 1, "edit caption tidak boleh membuat job baru");
 assert.equal(jobs[0].status, "selesai", "edit caption tidak boleh mengulang produksi");
 assert.equal(jobs[0].resultFileId, "FILE_HASIL");
-console.log("lulus 27: hasil Studio terkirim dan edit caption aman");
+console.log("lulus 27: status selesai lama terkirim dan edit caption aman");
 
 // 28. Forward channel Studio memberi tahu env yang benar
 calls.length = 0;
@@ -548,7 +548,8 @@ assert.ok(lastCall("sendMessage").body.text.includes("STUDIO_CHANNEL_ID"));
 assert.ok(lastCall("sendMessage").body.text.includes(String(STUDIO_CHANNEL)));
 console.log("lulus 28: ID channel Studio bisa ditemukan lewat forward");
 
-// 29. Hasil diupload balik ke channel Studio menutup job, bukan antrean baru
+// 29. Hasil diupload balik ke channel Studio masuk preview menunggu
+// persetujuan (bukan langsung selesai), bukan antrean baru
 calls.length = 0;
 await bot.handleUpdate({
   channel_post: {
@@ -564,14 +565,161 @@ await bot.handleUpdate({
 });
 jobs = await bot.store.allJobs();
 assert.equal(jobs.length, 1, "hasil balik tidak boleh membuat job baru");
-assert.equal(jobs[0].status, "selesai");
+assert.equal(jobs[0].status, "preview", "hasil balik harus berhenti di preview");
 assert.equal(jobs[0].resultFileId, "FILE_HASIL_BALIK");
 assert.equal(jobs[0].resultTitle, "Lagi Latihan, Zombie Datang!");
-assert.ok(calls.some((c) => c.method === "sendMessage" && c.body.text.includes("Hasil Studio selesai")));
+assert.equal(jobs[0].resultSize, 12000000);
+assert.ok(calls.some((c) => c.method === "sendMessage"
+  && c.body.text.includes("Preview Studio siap — menunggu persetujuan")));
 assert.equal(lastCall("sendVideo").body.video, "FILE_HASIL_BALIK");
+assert.deepEqual(
+  lastCall("sendVideo").body.reply_markup.inline_keyboard[0].map((b) => [b.text, b.callback_data]),
+  [["Setujui", `studio:setujui:${studioJobId}`], ["Revisi", `studio:revisi:${studioJobId}`]],
+);
+// File hasil yang sama diupload ulang: tidak mengulang notifikasi preview
 calls.length = 0;
+await bot.handleUpdate({
+  channel_post: {
+    message_id: 61,
+    chat: { id: STUDIO_CHANNEL, type: "channel", title: "Aiverse Studio Storage" },
+    video: {
+      file_id: "FILE_HASIL_BALIK", file_unique_id: "uniq-hasil-balik",
+      file_name: "short-final.mp4", mime_type: "video/mp4", file_size: 12000000,
+    },
+    caption: `Hasil: ${studioJobId}`,
+  },
+});
+assert.equal(calls.length, 0, "hasil sama tidak boleh mengulang notifikasi");
+// /hasil saat preview ikut membawa tombol Setujui/Revisi
 await bot.handleUpdate(msg(ADMIN, "/hasil"));
 assert.equal(lastCall("sendVideo").body.video, "FILE_HASIL_BALIK");
-console.log("lulus 29: hasil balik ke channel Studio menutup job");
+assert.equal(
+  lastCall("sendVideo").body.reply_markup.inline_keyboard[0][0].callback_data,
+  `studio:setujui:${studioJobId}`,
+);
+console.log("lulus 29: hasil balik masuk preview dengan tombol persetujuan");
 
-console.log("\nSemua tes Aiverse v0.3.1 lulus.");
+// 30. Callback Revisi -> status revisi + minta catatan; non-admin ditolak
+calls.length = 0;
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-revisi-user", from: { id: USER }, data: `studio:setujui:${studioJobId}`,
+    message: { chat: { id: USER, type: "private" } },
+  },
+});
+assert.ok(lastCall("sendMessage").body.text.includes("khusus admin"));
+assert.equal((await bot.store.getJob(studioJobId)).status, "preview", "non-admin tidak boleh menyetujui");
+calls.length = 0;
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-revisi", from: { id: ADMIN }, data: `studio:revisi:${studioJobId}`,
+    message: { chat: { id: ADMIN, type: "private" } },
+  },
+});
+assert.equal((await bot.store.getJob(studioJobId)).status, "revisi");
+assert.ok(lastCall("sendMessage").body.text.includes("catatan revisi"));
+console.log("lulus 30: callback revisi jalan, non-admin ditolak");
+
+// 31. Sinyal publik Studio: hanya ID antrean/revisi + hitungan,
+// tanpa judul, fileId, caption, atau data pribadi
+await bot.handleUpdate({
+  channel_post: {
+    message_id: 70,
+    chat: { id: STUDIO_CHANNEL, type: "channel", title: "Aiverse Studio Storage" },
+    document: {
+      file_id: "FILE_REKAMAN2", file_unique_id: "uniq-rekaman2",
+      file_name: "deadzone-hari-kedua.mp4", mime_type: "video/mp4",
+      file_size: 180000000,
+    },
+    caption: "Judul: Hari Kedua Rahasia\nOutput: short",
+  },
+});
+jobs = await bot.store.allJobs();
+const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
+const signal = await bot.handleStudioSignal();
+assert.equal(signal.status, 200);
+assert.equal(signal.body.ok, true);
+assert.equal(signal.body.version, "0.3.2");
+assert.deepEqual(signal.body.antrean, [studioJob2Id]);
+assert.deepEqual(signal.body.revisi, [studioJobId]);
+assert.deepEqual(signal.body.counts, {
+  total: 2, antrean: 1, preview: 0, revisi: 1, disetujui: 0, selesai: 0, gagal: 0,
+});
+const signalJson = JSON.stringify(signal.body);
+assert.ok(!signalJson.includes("Hari Kedua Rahasia"), signalJson);
+assert.ok(!signalJson.includes("FILE_") && !signalJson.includes("fileId"), signalJson);
+assert.ok(!signalJson.includes("caption") && !signalJson.includes("Judul"), signalJson);
+console.log("lulus 31: sinyal Studio hanya ID dan hitungan");
+
+// 32. Hasil revisi baru (file beda) masuk preview lagi dengan tombol
+calls.length = 0;
+await bot.handleUpdate({
+  channel_post: {
+    message_id: 62,
+    chat: { id: STUDIO_CHANNEL, type: "channel", title: "Aiverse Studio Storage" },
+    video: {
+      file_id: "FILE_HASIL_REVISI", file_unique_id: "uniq-hasil-revisi",
+      file_name: "short-final-v2.mp4", mime_type: "video/mp4", file_size: 12500000,
+      duration: 48, width: 1080, height: 1920,
+    },
+    caption: `Hasil: ${studioJobId}\nJudul Hasil: Lagi Latihan, Zombie Datang! (v2)`,
+  },
+});
+const revisedJob = await bot.store.getJob(studioJobId);
+assert.equal(revisedJob.status, "preview", "hasil revisi harus preview lagi");
+assert.equal(revisedJob.resultFileId, "FILE_HASIL_REVISI");
+assert.equal(lastCall("sendVideo").body.video, "FILE_HASIL_REVISI");
+assert.equal(
+  lastCall("sendVideo").body.reply_markup.inline_keyboard[0][1].callback_data,
+  `studio:revisi:${studioJobId}`,
+);
+console.log("lulus 32: hasil revisi baru kembali ke preview");
+
+// 33. Callback Setujui -> disetujui + konfirmasi hold; job asing jujur
+calls.length = 0;
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-setujui", from: { id: ADMIN }, data: `studio:setujui:${studioJobId}`,
+    message: { chat: { id: ADMIN, type: "private" } },
+  },
+});
+assert.equal((await bot.store.getJob(studioJobId)).status, "disetujui");
+const approveText = lastCall("sendMessage").body.text;
+assert.ok(approveText.includes("disetujui"), approveText);
+assert.ok(approveText.includes("di-hold"), approveText);
+assert.ok(approveText.includes("menunggu perintah Alfi"), approveText);
+calls.length = 0;
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-asing", from: { id: ADMIN }, data: "studio:setujui:job-0000000000",
+    message: { chat: { id: ADMIN, type: "private" } },
+  },
+});
+assert.ok(lastCall("sendMessage").body.text.includes("tidak ketemu"));
+// /hasil sesudah disetujui: video tetap bisa diputar, tanpa tombol lagi
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/hasil"));
+assert.equal(lastCall("sendVideo").body.video, "FILE_HASIL_REVISI");
+assert.equal(lastCall("sendVideo").body.reply_markup, undefined);
+console.log("lulus 33: callback setujui meng-hold hasil");
+
+// 34. API worker update preview + resultFileId mengirim video bertombol
+calls.length = 0;
+const previewWorker = await bot.handleStudioApi({
+  secret: "studio-secret-test", action: "update", jobId: studioJob2Id,
+  status: "preview", resultFileId: "FILE_PREVIEW_API",
+  resultTitle: "Hari Kedua: Preview", resultSize: 9000000,
+});
+assert.equal(previewWorker.status, 200);
+assert.equal(previewWorker.body.job.status, "preview");
+assert.equal(previewWorker.body.job.resultSize, 9000000);
+assert.ok(calls.some((c) => c.method === "sendMessage"
+  && c.body.text.includes("Preview Studio siap — menunggu persetujuan")));
+assert.equal(lastCall("sendVideo").body.video, "FILE_PREVIEW_API");
+assert.deepEqual(
+  lastCall("sendVideo").body.reply_markup.inline_keyboard[0].map((b) => b.callback_data),
+  [`studio:setujui:${studioJob2Id}`, `studio:revisi:${studioJob2Id}`],
+);
+console.log("lulus 34: API worker preview mengirim video bertombol");
+
+console.log("\nSemua tes Aiverse v0.3.2 lulus.");

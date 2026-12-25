@@ -1,9 +1,9 @@
-# Aiverse v0.3.1
+# Aiverse v0.3.2
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
 ditambah **chat AI gratis**, **Mini App katalog**, dan **Studio
-produksi konten** (v0.3.1).
+produksi konten** (v0.3.2).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -11,7 +11,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.3.1
+## Fitur v0.3.2
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -40,14 +40,21 @@ kena batas upload bot 50 MB.
   `Judul:`, `Game:`, `Misi:`, `Output:` (`panjang`, `short`, atau
   `panjang+short`), dan `Catatan:` (timestamp momen penting).
   Dapur produksi di komputer Muse membaca antrean dan mengubah status
-  job (`antrean → dibedah → naskah → voice → editing → selesai`) lewat
-  API worker `POST /api/studio` yang dilindungi header
-  `x-studio-secret` = env `STUDIO_WORKER_SECRET`; admin diberi tahu
-  setiap status berubah dan menerima video hasil saat selesai. Hasil
-  produksi juga bisa diupload balik ke channel Studio dengan caption
-  `Hasil: job-xxxx` (+ opsional `Judul Hasil: ...`): job itu ditutup
-  sebagai selesai, video dikirim ke admin, dan `/hasil` bisa memutarnya
-  lagi, tanpa membuat antrean baru.
+  job (`antrean → dibedah → naskah → voice → editing → preview →
+  disetujui`/`revisi`) lewat API worker `POST /api/studio` yang
+  dilindungi header `x-studio-secret` = env `STUDIO_WORKER_SECRET`;
+  admin diberi tahu setiap status berubah. Hasil produksi berhenti di
+  **preview** dulu: admin menerima videonya dengan tombol
+  **Setujui**/**Revisi** dan tidak ada yang dijadwalkan ke platform
+  sebelum disetujui (hasil yang disetujui di-hold menunggu perintah
+  admin). Hasil juga bisa diupload balik ke channel Studio dengan
+  caption `Hasil: job-xxxx` (+ opsional `Judul Hasil: ...`): job itu
+  masuk preview yang sama, `/hasil` memutar hasil terakhir
+  (preview/disetujui/selesai), dan hasil revisi baru kembali ke
+  preview, tanpa membuat antrean baru. Watcher di komputer Muse
+  mendeteksi job baru/revisi lewat sinyal publik
+  `GET /api/studio-signal` yang hanya berisi ID job antrean/revisi dan
+  hitungan status — tanpa judul, `file_id`, atau data pribadi.
 - Admin: `/status`, `/hapus <id/judul>`, `/index` (balas pesan file),
   kirim file langsung ke bot untuk mengindeks.
 - Pengguna biasa tidak bisa menambahkan file; anti-spam dan anti-duplikat
@@ -128,7 +135,7 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.3.1`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.3.2`.
 Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
 menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
 `MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).
@@ -195,7 +202,7 @@ apa saja untuk mengetes AI-nya.
 node test-local.js
 ```
 
-28 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
+34 tes dengan Telegram, Redis, dan AI mock: auto-index, kunci channel,
 pencarian, unduh via tombol dan deep link, bahasa biasa, chat AI, tolak
 unggahan pengguna biasa, hak admin, anti-duplikat webhook, kategori +
 thumbnail, validasi initData Mini App, katalog aman tanpa `file_id`,
@@ -203,8 +210,10 @@ proxy poster bertanda tangan, kirim file dan request dari katalog,
 tombol web_app di `/start` dan `/katalog`, PP bot `/api/avatar`
 dan background animasi katalog, serta Studio: caption rekaman,
 antrean channel Studio terpisah dari katalog, menu khusus admin,
-API worker ber-secret, pengiriman hasil, dan edit caption yang tidak
-mengulang produksi.
+API worker ber-secret, pengiriman hasil, edit caption yang tidak
+mengulang produksi, gerbang preview Setujui/Revisi (hasil balik,
+callback admin, non-admin ditolak, hasil revisi kembali ke preview),
+dan sinyal publik Studio yang hanya berisi ID + hitungan.
 
 ## Rencana modul berikutnya
 

@@ -8,5 +8,6 @@ export default function handler(req, res) {
     webhook: "/api/webhook",
     miniapp: "/api/app",
     studio: "/api/studio",
+    studioSignal: "/api/studio-signal",
   });
 }
