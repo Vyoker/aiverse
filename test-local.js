@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.4.0 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.4.1 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -268,7 +268,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.4.0"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.4.1"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -355,7 +355,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.4.0");
+assert.equal(listRes.body.version, "0.4.1");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -400,7 +400,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.4.0"));
+assert.ok(MINIAPP_HTML.includes("v0.4.1"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -646,7 +646,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.4.0");
+assert.equal(signal.body.version, "0.4.1");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -984,4 +984,45 @@ assert.ok(lastCall("sendMessage").body.text.includes("beta undangan"));
 await bot.handleUpdate(msg(ADMIN, `/unban ${CLIENT2}`));
 console.log("lulus 42: panel klien dan ban jalan");
 
-console.log("\nSemua tes Aiverse v0.4.0 lulus.");
+
+// 43. Trial admin sendiri: mode klien, token trial sekali, upload
+// rekaman masuk job klien ber-owner admin, bukan katalog
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/trial"));
+assert.ok(lastCall("sendMessage").body.text.includes("Token trial +1.000.000"));
+await bot.handleUpdate(msg(ADMIN, "/trial"));
+assert.ok(lastCall("sendMessage").body.text.includes("sudah pernah dipakai"));
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/studio"));
+assert.ok(lastCall("sendMessage").body.text.includes("Saldo:"), "menu klien harus tampil di mode klien");
+await bot.handleUpdate({
+  message: {
+    message_id: 9101, chat: { id: ADMIN, type: "private" },
+    from: { id: ADMIN, first_name: "Alfi" },
+    document: {
+      file_id: "FILE_TRIAL_ADMIN", file_unique_id: "uniq-trial-admin",
+      file_name: "trial.mp4", mime_type: "video/mp4", file_size: 1000000,
+    },
+    caption: "Judul: Trial Sendiri\nGame: Project Deadzone\nSuara: cowo",
+  },
+});
+const trialJob = (await bot.store.allJobs())
+  .find((j) => String(j.ownerId) === String(ADMIN) && j.title === "Trial Sendiri");
+assert.ok(trialJob, "upload mode klien harus jadi job klien");
+assert.equal(trialJob.holdTokens, 250000);
+// /modeklien off setara mematikan flag ini (pesan admin di tes sudah
+// kena rate limit 20/menit, jadi flag dimatikan langsung di store)
+const adminUser = await bot.store.getUser(ADMIN);
+adminUser.clientMode = false;
+await bot.store.putUser(adminUser);
+calls.length = 0;
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-antrean-admin", from: { id: ADMIN }, data: "studio:antrean",
+    message: { chat: { id: ADMIN, type: "private" } },
+  },
+});
+assert.ok(lastCall("sendMessage").body.text.includes("Antrean Studio"), "mode klien mati kembali admin");
+console.log("lulus 43: trial admin sendiri lewat mode klien");
+
+console.log("\nSemua tes Aiverse v0.4.1 lulus.");
