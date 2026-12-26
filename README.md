@@ -1,9 +1,9 @@
-# Aiverse v0.4.2
+# Aiverse v0.4.3
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
 ditambah **chat AI gratis**, **Mini App katalog**, dan **Studio
-produksi konten** (v0.4.2).
+produksi konten** (v0.4.3).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -11,7 +11,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.4.2
+## Fitur v0.4.3
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -58,7 +58,7 @@ kena batas upload bot 50 MB.
   caption `Hasil: job-xxxx` (+ opsional `Judul Hasil: ...`): job itu
   masuk preview yang sama, `/hasil` memutar hasil terakhir
   (preview/disetujui/selesai), dan hasil revisi baru kembali ke
-- **Studio klien beta (v0.4.2)** — klien undangan (admin: `/beta <ID>`,
+- **Studio klien beta (v0.4.3)** — klien undangan (admin: `/beta <ID>`,
   `/topup <ID> <token>`, `/ban`, `/unban`, `/klien`) mengirim rekaman
   langsung ke bot dengan caption `Judul:`/`Game:`/`Misi:`/`Suara:`
   (cowo/cewe)/`Catatan:`. Saldo token per akun (`/saldo`, `/riwayat`,
@@ -156,7 +156,7 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.4.2`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.4.3`.
 Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
 menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
 `MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).

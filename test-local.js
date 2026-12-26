@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.4.2 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.4.3 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -268,7 +268,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.4.2"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.4.3"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -355,7 +355,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.4.2");
+assert.equal(listRes.body.version, "0.4.3");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -400,7 +400,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.4.2"));
+assert.ok(MINIAPP_HTML.includes("v0.4.3"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -646,7 +646,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.4.2");
+assert.equal(signal.body.version, "0.4.3");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -1040,4 +1040,13 @@ assert.ok(!JSON.stringify(studioRes.body).includes("FILE_"), "Mini App Studio ti
 assert.ok(MINIAPP_HTML.includes("tab-studio") && MINIAPP_HTML.includes("Saldo Token Studio"));
 console.log("lulus 44: Mini App tab Studio jalan dan aman");
 
-console.log("\nSemua tes Aiverse v0.4.2 lulus.");
+
+// 45. Script Mini App harus valid sebagai JS browser (bukan cuma
+// lolos node --check file servernya): newline mentah di string
+// template pernah membuat seluruh halaman macet di "Memuat katalog"
+const scriptStart = MINIAPP_HTML.lastIndexOf("<script>") + "<script>".length;
+const scriptEnd = MINIAPP_HTML.lastIndexOf("</script>");
+new Function(MINIAPP_HTML.slice(scriptStart, scriptEnd));
+console.log("lulus 45: script Mini App valid");
+
+console.log("\nSemua tes Aiverse v0.4.3 lulus.");
