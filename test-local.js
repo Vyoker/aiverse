@@ -1,9 +1,9 @@
-// Tes lokal Aiverse v0.3.3 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.3.4 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
 import {
-  createBot, extractFile, guessCategory, mdToHtml, parseScheduleIntent, parseSearchIntent, parseStudioCaption,
+  createBot, extractFile, guessCategory, mdToHtml, parseFeatureIntent, parseScheduleIntent, parseSearchIntent, parseStudioCaption,
   searchFiles, validateInitData,
 } from "./lib/aiverse.js";
 import { MINIAPP_HTML } from "./lib/miniapp-page.js";
@@ -15,6 +15,7 @@ const STUDIO_CHANNEL = -100888;
 
 const calls = []; // panggilan Telegram yang tertangkap mock
 let mockBotPhoto = true;
+let lastAiSystemPrompt = "";
 const redisData = new Map(); // hash/kv mock Upstash
 
 async function mockFetch(url, opts = {}) {
@@ -45,6 +46,7 @@ async function mockFetch(url, opts = {}) {
   if (String(url).includes("ai-gateway.kilo.ai")) {
     assert.equal(opts.headers.Authorization, undefined, "Kilo gratis tidak boleh dikirimi Authorization");
     assert.equal(body.model, "kilo-auto/free");
+    lastAiSystemPrompt = body.messages[0].content;
     const last = body.messages[body.messages.length - 1].content;
     return {
       ok: true,
@@ -262,7 +264,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.3.3"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.3.4"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -349,7 +351,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.3.3");
+assert.equal(listRes.body.version, "0.3.4");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -394,7 +396,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.3.3"));
+assert.ok(MINIAPP_HTML.includes("v0.3.4"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -639,7 +641,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.3.3");
+assert.equal(signal.body.version, "0.3.4");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -768,4 +770,22 @@ await bot.handleUpdate(msg(ADMIN, "Jadwal hari rabu jam 11 pagi di 3 platform"))
 assert.ok(lastCall("sendMessage").body.text.includes("tidak ada hasil yang menunggu jadwal"));
 console.log("lulus 35: perintah jadwal bahasa biasa jalan, non-admin ditolak");
 
-console.log("\nSemua tes Aiverse v0.3.3 lulus.");
+// 36. Pertanyaan fitur dijawab bot sendiri lengkap dengan Studio,
+// tidak dilempar ke model AI gratis yang bisa kudet.
+assert.equal(parseFeatureIntent("fitur apa saja yg tersedia di aiverse"), true);
+assert.equal(parseFeatureIntent("kamu bisa apa saja"), true);
+assert.equal(parseFeatureIntent("jelaskan lubang hitam"), false);
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/ai fitur apa saja yg tersedia di aiverse"));
+const featureText = lastCall("sendMessage").body.text;
+assert.ok(featureText.includes("Mini App katalog") || featureText.includes("/katalog"), featureText);
+assert.ok(featureText.includes("<b>Studio</b> (khusus admin)"), featureText);
+assert.ok(featureText.includes("preview hasil: tombol Setujui/Revisi"), featureText);
+assert.ok(featureText.includes("Jadwal hari selasa jam 11 pagi di 3 platform"), featureText);
+assert.ok(!calls.some((c) => c.method === "editMessageText"), "pertanyaan fitur tidak boleh lewat AI");
+assert.ok(lastAiSystemPrompt.includes("Studio produksi konten khusus admin"), lastAiSystemPrompt);
+assert.ok(lastAiSystemPrompt.includes("Mini App katalog"), lastAiSystemPrompt);
+assert.ok(lastAiSystemPrompt.includes("Fitur yang belum tersedia: generate gambar"), lastAiSystemPrompt);
+console.log("lulus 36: AI tahu fitur Aiverse termasuk Studio");
+
+console.log("\nSemua tes Aiverse v0.3.4 lulus.");
