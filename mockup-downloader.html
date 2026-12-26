@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mockup Tab Downloader Aiverse</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:#070a1c;color:#fff;padding:14px 12px 30px;overflow-x:hidden}
+  button,input{font-family:inherit}
+  button{cursor:pointer}
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(165deg,#0b1026,#171038 55%,#2a0f2e)}
+  .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55;will-change:transform}
+  .b1{width:300px;height:300px;left:-90px;top:-70px;background:radial-gradient(circle at 35% 35%,#2f7bff,transparent 68%);animation:drift1 17s ease-in-out infinite alternate}
+  .b2{width:340px;height:340px;right:-120px;top:16%;background:radial-gradient(circle at 40% 40%,#8b3dff,transparent 68%);animation:drift2 21s ease-in-out infinite alternate}
+  .b3{width:280px;height:280px;left:12%;bottom:-110px;background:radial-gradient(circle at 40% 40%,#ff3355,transparent 68%);opacity:.42;animation:drift3 19s ease-in-out infinite alternate}
+  @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,90px) scale(1.16)}}
+  @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-80px,120px) scale(.94)}}
+  @keyframes drift3{from{transform:translate(0,0) scale(.95)}to{transform:translate(90px,-80px) scale(1.14)}}
+  .star{position:absolute;border-radius:50%;background:#fff;opacity:.25;animation:twinkle 3.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.14;transform:scale(.8)}50%{opacity:.85;transform:scale(1.25)}}
+  .wrap{max-width:560px;margin:0 auto;position:relative}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .hero{position:relative;overflow:hidden;border-radius:20px;padding:15px;display:flex;align-items:center;gap:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 38px rgba(0,0,0,.38);animation:rise .55s ease both}
+  .ring{flex:none;width:58px;height:58px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#2f7bff,#8b3dff,#ff3355,#2f7bff);animation:spin 9s linear infinite;box-shadow:0 0 26px rgba(139,61,255,.65)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .ring-in{width:100%;height:100%;border-radius:50%;background:linear-gradient(145deg,#1c2a6e,#4c1d95);display:grid;place-items:center;font-weight:900;font-size:23px;animation:spin 9s linear infinite reverse}
+  .titles{flex:1;min-width:0}
+  h1{font-size:22px;letter-spacing:.2px}
+  .sub{font-size:12px;opacity:.75;margin-top:1px}
+  .stats{display:inline-block;margin-top:7px;font-size:11px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);border-radius:999px;padding:4px 9px}
+  .ver{align-self:flex-start;font-size:11px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.07)}
+  .tabs{position:relative;display:flex;gap:4px;margin-top:14px;padding:5px;border-radius:16px;background:rgba(18,16,48,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:rise .55s .05s ease both}
+  .tab{flex:1;border:0;border-radius:12px;padding:11px 4px;background:transparent;color:rgba(255,255,255,.72);font-weight:800;font-size:13.5px;transition:color .25s,transform .18s;position:relative;z-index:1}
+  .tab:active{transform:scale(.96)}
+  .tab.on{color:#fff}
+  .tab-pill{position:absolute;top:5px;bottom:5px;width:calc((100% - 18px)/3);border-radius:12px;background:linear-gradient(90deg,#2f7bff,#8b3dff,#ff3355);box-shadow:0 6px 18px rgba(139,61,255,.45);transition:left .38s cubic-bezier(.2,.9,.25,1);left:calc(10px + 2*(100% - 18px)/3)}
+  .panel{margin-top:14px;border-radius:20px;padding:17px 15px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.3);animation:rise .55s .1s ease both}
+  .panel h2{font-size:21px;line-height:1.2;letter-spacing:-.2px}
+  .panel .lead{font-size:13px;opacity:.78;line-height:1.55;margin-top:5px}
+  .platforms{display:flex;gap:8px;margin-top:15px}
+  .platform{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:rgba(255,255,255,.8);border-radius:13px;padding:10px 4px;font-size:12.5px;font-weight:800;transition:all .25s}
+  .platform svg{width:17px;height:17px;flex:none}
+  .platform:active{transform:scale(.95)}
+  .platform.on{color:#fff;border-color:rgba(196,132,252,.8);background:linear-gradient(135deg,rgba(47,123,255,.35),rgba(139,61,255,.35),rgba(255,51,85,.3));box-shadow:0 8px 20px rgba(139,61,255,.35)}
+  .inputbox{position:relative;margin-top:12px}
+  .inputbox .link-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;opacity:.65;pointer-events:none}
+  #url{width:100%;border:1.5px solid rgba(255,255,255,.2);background:rgba(5,6,20,.45);color:#fff;border-radius:15px;padding:15px 86px 15px 40px;font-size:14.5px;outline:none;transition:border-color .25s,background .25s,box-shadow .25s}
+  #url:focus{border-color:rgba(139,61,255,.9);background:rgba(5,6,20,.62);box-shadow:0 0 0 4px rgba(139,61,255,.18)}
+  #url::placeholder{color:rgba(255,255,255,.45)}
+  #pasteBtn{position:absolute;right:7px;top:50%;transform:translateY(-50%) scale(.85);border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.13);color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.2,.9,.25,1)}
+  .inputbox.focus #pasteBtn,.inputbox.has #pasteBtn{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+  .hint{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-size:11.5px;opacity:.72;line-height:1.45}
+  .hint button{border:0;background:none;color:#c4b5fd;font-weight:800;font-size:11.5px;padding:0;white-space:nowrap}
+  .btn{position:relative;overflow:hidden;width:100%;border:0;border-radius:14px;padding:14px;color:#fff;font-weight:900;font-size:15px;background:linear-gradient(90deg,#2f7bff,#8b3dff,#ff3355);box-shadow:0 10px 24px rgba(139,61,255,.4);transition:transform .18s,opacity .2s;margin-top:14px}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.5}
+  .btn::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);animation:shine 2.8s ease-in-out infinite}
+  @keyframes shine{0%,55%{left:-60%}85%,100%{left:125%}}
+  .btn.ghost{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.24);box-shadow:none}
+  .btn.ghost::after{display:none}
+  .btnrow{display:flex;gap:9px}
+  .btnrow .btn{flex:1}
+  .result{display:none}
+  .result.show{display:block;animation:rise .5s cubic-bezier(.2,.9,.25,1) both}
+  .skel{display:none;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
+  .skel.show{display:block;animation:rise .4s ease both}
+  .shimmer{background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.05) 60%);background-size:220% 100%;animation:shimmer 1.15s linear infinite}
+  @keyframes shimmer{from{background-position:130% 0}to{background-position:-90% 0}}
+  .skel .sp{height:168px}
+  .skel .sl{height:13px;margin:14px 14px 8px;border-radius:6px}
+  .skel .sl.short{width:52%;margin-bottom:16px}
+  .thumb{position:relative;height:178px;border-radius:16px;overflow:hidden;margin-top:2px;background:radial-gradient(circle at 78% 18%,rgba(255,214,120,.95) 0 7%,transparent 18%),linear-gradient(180deg,transparent 55%,rgba(4,6,20,.72)),linear-gradient(135deg,#123a7a 0%,#5b2ea6 48%,#c22a4d 100%)}
+  .thumb::before{content:"";position:absolute;left:-8%;right:-8%;bottom:-38px;height:118px;background:linear-gradient(135deg,rgba(5,8,28,.92),rgba(20,16,58,.88));clip-path:polygon(0 62%,18% 30%,34% 55%,52% 18%,70% 52%,86% 28%,100% 58%,100% 100%,0 100%)}
+  .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 62%);transform:translateX(-120%);animation:thumbshine 3.6s ease-in-out infinite}
+  @keyframes thumbshine{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+  .play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(8,10,30,.55);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:2;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,132,252,.45)}50%{box-shadow:0 0 0 13px rgba(196,132,252,0)}}
+  .play svg{width:24px;height:24px;margin-left:3px}
+  .dur{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(4,6,20,.78);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:3px 8px;font-size:11.5px;font-weight:800}
+  .src{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(4,6,20,.68);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:900;letter-spacing:.04em}
+  .src svg{width:14px;height:14px}
+  .vtitle{font-size:16.5px;font-weight:900;line-height:1.35;margin-top:13px}
+  .vmeta{font-size:12.5px;opacity:.74;margin-top:4px;line-height:1.5}
+  .seg{position:relative;display:flex;margin-top:16px;padding:5px;border-radius:14px;background:rgba(5,6,20,.5);border:1px solid rgba(255,255,255,.14)}
+  .seg-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:10px;background:linear-gradient(90deg,#2f7bff,#8b3dff);box-shadow:0 6px 16px rgba(139,61,255,.4);transition:left .35s cubic-bezier(.2,.9,.25,1)}
+  .seg.audio .seg-pill{left:50%}
+  .seg button{flex:1;position:relative;z-index:1;border:0;background:transparent;color:rgba(255,255,255,.68);padding:10px;font-weight:900;font-size:13.5px;transition:color .25s}
+  .seg button.on{color:#fff}
+  .formats{margin-top:11px;display:flex;flex-direction:column;gap:8px}
+  .fmt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:12px 13px;transition:border-color .22s,background .22s,transform .18s;animation:fmtin .45s cubic-bezier(.2,.9,.25,1) both}
+  @keyframes fmtin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .fmt:active{transform:scale(.985)}
+  .fmt.on{border-color:rgba(196,132,252,.9);background:linear-gradient(135deg,rgba(47,123,255,.22),rgba(139,61,255,.22),rgba(255,51,85,.16))}
+  .radio{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;transition:border-color .22s}
+  .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#2f7bff,#ff3355);transform:scale(0);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+  .fmt.on .radio{border-color:#c084fc}
+  .fmt.on .radio::after{transform:scale(1)}
+  .fmt .fmain{flex:1;min-width:0}
+  .fmt .fmain b{font-size:14.5px}
+  .fmt .fmain span{display:block;font-size:11.5px;opacity:.7;margin-top:1px}
+  .fmt .fsize{font-size:12.5px;font-weight:800;opacity:.9;white-space:nowrap}
+  .tag{display:inline-block;vertical-align:2px;margin-left:7px;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:2.5px 7px;border-radius:999px;background:linear-gradient(90deg,#2f7bff,#ff3355)}
+  .note{font-size:11.5px;opacity:.74;line-height:1.55;margin-top:11px}
+  .progress{display:none;margin-top:16px;border-radius:16px;padding:15px;background:rgba(5,6,20,.45);border:1px solid rgba(255,255,255,.14)}
+  .progress.show{display:block;animation:rise .45s ease both}
+  .prow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .prow b{font-size:14px}
+  .pct{font-size:22px;font-weight:900;background:linear-gradient(90deg,#7dd3fc,#c084fc,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bar{height:11px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:11px}
+  .bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2f7bff,#8b3dff,#ff3355);background-size:200% 100%;animation:barflow 1.2s linear infinite;transition:width .18s linear;position:relative}
+  @keyframes barflow{from{background-position:0 0}to{background-position:200% 0}}
+  .pstep{font-size:12px;opacity:.78;margin-top:9px;min-height:17px}
+  .success{display:none;text-align:center;margin-top:16px;border-radius:16px;padding:19px 15px;background:linear-gradient(160deg,rgba(47,123,255,.16),rgba(139,61,255,.14),rgba(255,51,85,.12));border:1px solid rgba(196,132,252,.45)}
+  .success.show{display:block;animation:rise .5s cubic-bezier(.2,.9,.25,1) both}
+  .check{width:66px;height:66px;margin:0 auto 11px}
+  .check circle{fill:none;stroke:url(#grad);stroke-width:3.5;stroke-dasharray:190;stroke-dashoffset:190;animation:draw .7s ease forwards}
+  .check path{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:42;stroke-dashoffset:42;animation:draw .45s .5s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .success b{font-size:16px}
+  .success p{font-size:12.5px;opacity:.78;line-height:1.55;margin-top:4px}
+  .history{margin-top:14px;border-radius:18px;padding:15px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);animation:rise .55s .18s ease both}
+  .history h3{font-size:13.5px;margin-bottom:4px}
+  .hrow{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid rgba(255,255,255,.09)}
+  .hrow:first-of-type{border-top:0}
+  .hic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(47,123,255,.4),rgba(255,51,85,.35));border:1px solid rgba(255,255,255,.18)}
+  .hic svg{width:18px;height:18px}
+  .hrow .hm{flex:1;min-width:0}
+  .hrow .hm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hrow .hm span{font-size:11px;opacity:.68}
+  .hrow .again{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800}
+  .foot{text-align:center;font-size:11px;opacity:.6;margin-top:16px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:rgba(10,12,30,.96);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 17px;font-size:13px;z-index:20;max-width:92vw;text-align:center;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,.9,.25,1)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="ring"><div class="ring-in">A</div></div>
+    <div class="titles">
+      <h1>Aiverse</h1>
+      <div class="sub">Katalog • Studio • Downloader</div>
+      <span class="stats">Mini App Telegram</span>
+    </div>
+    <div class="ver">Mockup</div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tab-pill" id="tabPill"></div>
+    <button class="tab" data-tab="katalog">Katalog</button>
+    <button class="tab" data-tab="studio">Studio</button>
+    <button class="tab on" data-tab="downloader">Downloader</button>
+  </nav>
+
+  <section class="panel">
+    <h2>Unduh media dari link</h2>
+    <p class="lead">Tempel link video, pilih kualitasnya, lalu kirim hasilnya langsung ke chat Telegram kamu.</p>
+
+    <div class="platforms" id="platforms">
+      <button class="platform on" data-platform="youtube">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.8 4.8 12 4.8 12 4.8s-6.8 0-8.5.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.2 12a29 29 0 0 0 .3 4.8 2.8 2.8 0 0 0 2 2c1.7.4 8.5.4 8.5.4s6.8 0 8.5-.4a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .3-4.8 29 29 0 0 0-.3-4.8ZM9.8 15.5v-7l6 3.5Z"/></svg>
+        YouTube
+      </button>
+      <button class="platform" data-platform="tiktok">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.6 4.1 3.8v3c-1.6 0-3-.5-4.1-1.3v6.3c0 3.6-2.5 5.7-5.7 5.7A5.4 5.4 0 0 1 5.5 15c0-3.1 2.6-5.5 6-5.3v3.1c-1.6-.3-3 .8-3 2.2 0 1.3 1 2.3 2.4 2.3 1.5 0 2.6-1.1 2.6-3V3Z"/></svg>
+        TikTok
+      </button>
+      <button class="platform" data-platform="instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+        Instagram
+      </button>
+    </div>
+
+    <div class="inputbox" id="inputbox">
+      <svg class="link-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <input id="url" type="url" placeholder="youtube.com/watch?v=..." autocomplete="off" spellcheck="false">
+      <button id="pasteBtn" type="button">Tempel</button>
+    </div>
+    <div class="hint">
+      <span id="hintText">Video, Shorts, dan YouTube Music didukung.</span>
+      <button id="exampleBtn" type="button">Pakai contoh</button>
+    </div>
+
+    <button class="btn" id="fetchBtn" type="button">Ambil Media</button>
+
+    <div class="skel" id="skel">
+      <div class="sp shimmer"></div>
+      <div class="sl shimmer"></div>
+      <div class="sl short shimmer"></div>
+    </div>
+
+    <div class="result" id="result">
+      <div style="height:16px"></div>
+      <div class="thumb">
+        <span class="src" id="srcBadge">YOUTUBE</span>
+        <span class="play"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5Z"/></svg></span>
+        <span class="dur" id="durBadge">03:42</span>
+      </div>
+      <div class="vtitle" id="vtitle">Senja di Atas Kota — Video Contoh Aiverse</div>
+      <div class="vmeta" id="vmeta">VyokerDEV • 128 rb ditonton • 3 hari lalu</div>
+
+      <div class="seg" id="seg">
+        <div class="seg-pill"></div>
+        <button type="button" data-mode="video" class="on">Video</button>
+        <button type="button" data-mode="audio">Audio</button>
+      </div>
+
+      <div class="formats" id="formats"></div>
+      <p class="note" id="fmtNote"></p>
+
+      <button class="btn" id="downloadBtn" type="button">Siapkan MP4 720p</button>
+
+      <div class="progress" id="progress">
+        <div class="prow"><b id="pTitle">Menyiapkan file</b><span class="pct" id="pct">0%</span></div>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="pstep" id="pstep">Menghubungi server...</div>
+      </div>
+
+      <div class="success" id="success">
+        <svg class="check" viewBox="0 0 66 66">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7bff"/><stop offset=".55" stop-color="#8b3dff"/><stop offset="1" stop-color="#ff3355"/></linearGradient></defs>
+          <circle cx="33" cy="33" r="30"/>
+          <path d="M21 34.5 29.5 43 46 25"/>
+        </svg>
+        <b>File siap</b>
+        <p id="successText">MP4 720p • 46,8 MB<br>Kirim ke chat atau simpan langsung ke HP.</p>
+        <div class="btnrow">
+          <button class="btn" id="sendBtn" type="button">Kirim ke Chat</button>
+          <button class="btn ghost" id="saveBtn" type="button">Simpan File</button>
+        </div>
+        <button class="btn ghost" id="againBtn" type="button">Unduh Link Lain</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="history">
+    <h3>Terakhir diunduh</h3>
+    <div class="hrow">
+      <span class="hic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.6l3.6-3.6L17 11.4l-5 5-5-5 1.4-1.4L12 13.6V3Zm-7 15h14v3H5Z"/></svg></span>
+      <div class="hm"><b>Gameplay Project Deadzone Part 2</b><span>MP4 720p • 38,4 MB • kemarin</span></div>
+      <button class="again" type="button">Lagi</button>
+    </div>
+    <div class="hrow">
+      <span class="hic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 18.5A3.5 3.5 0 1 1 5.5 15c.5 0 1 .1 1.5.3V5l11-2v11.5a3.5 3.5 0 1 1-2-3.2V6.4L9 7.9Z"/></svg></span>
+      <div class="hm"><b>Musik latar untuk Short</b><span>MP3 • 4,1 MB • 2 hari lalu</span></div>
+      <button class="again" type="button">Lagi</button>
+    </div>
+  </section>
+
+  <p class="foot">Mockup tampilan dan animasi • data contoh<br>Mesin downloader belum disambungkan</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = {
+    youtube:{label:"YOUTUBE",placeholder:"youtube.com/watch?v=...",hint:"Video, Shorts, dan YouTube Music didukung.",example:"https://youtube.com/watch?v=contoh-aiverse",title:"Senja di Atas Kota — Video Contoh Aiverse",meta:"VyokerDEV • 128 rb ditonton • 3 hari lalu",dur:"03:42"},
+    tiktok:{label:"TIKTOK",placeholder:"tiktok.com/@pengguna/video/...",hint:"Video TikTok tanpa watermark bila tersedia.",example:"https://tiktok.com/@vyoker.mp4/video/contoh",title:"Survival Zombie Tapi Bangunannya Bisa Dihancurin!",meta:"@vyoker.mp4 • 84 rb ditonton • kemarin",dur:"00:47"},
+    instagram:{label:"INSTAGRAM",placeholder:"instagram.com/reel/...",hint:"Reels dan video publik Instagram didukung.",example:"https://instagram.com/reel/contoh-aiverse",title:"Reels Contoh dari Aiverse",meta:"@mochalfim • 12 rb ditonton • 5 jam lalu",dur:"00:31"}
+  };
+  var FORMATS = {
+    video:[
+      {id:"1080p",name:"MP4 1080p",desc:"Full HD • gambar + suara",size:"84,2 MB",tag:"TERBAIK",big:true},
+      {id:"720p",name:"MP4 720p",desc:"HD • seimbang untuk HP",size:"46,8 MB"},
+      {id:"480p",name:"MP4 480p",desc:"Hemat kuota dan penyimpanan",size:"24,1 MB"},
+      {id:"360p",name:"MP4 360p",desc:"Paling ringan",size:"14,6 MB"}
+    ],
+    audio:[
+      {id:"mp3",name:"MP3",desc:"Audio hasil konversi • ±190 kbps",size:"5,2 MB",tag:"POPULER"},
+      {id:"m4a",name:"M4A",desc:"Audio asli • siap paling cepat",size:"3,8 MB"}
+    ]
+  };
+  var state = {platform:"youtube",mode:"video",format:"720p"};
+  if (window.hatchWidget && window.hatchWidget.getState) {
+    try {
+      var saved = window.hatchWidget.getState(state);
+      if (saved && DATA[saved.platform]) state.platform = saved.platform;
+      if (saved && FORMATS[saved.mode]) state.mode = saved.mode;
+      if (saved && saved.format) state.format = saved.format;
+    } catch(e){}
+  }
+  function save(){
+    if (window.hatchWidget && window.hatchWidget.setState) {
+      try { window.hatchWidget.setState({platform:state.platform,mode:state.mode,format:state.format}); } catch(e){}
+    }
+  }
+  function el(id){return document.getElementById(id);}
+  var toastTimer = null;
+  function toast(msg){
+    var t = el("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){t.classList.remove("show");},2600);
+  }
+  // bintang latar
+  var bg = el("bg");
+  for (var i=0;i<42;i++){
+    var s=document.createElement("span"); s.className="star";
+    var sz=(Math.random()*2+1).toFixed(1);
+    s.style.width=sz+"px"; s.style.height=sz+"px";
+    s.style.left=(Math.random()*100)+"%"; s.style.top=(Math.random()*100)+"%";
+    s.style.animationDelay=(Math.random()*3.4)+"s";
+    bg.appendChild(s);
+  }
+  function currentFormat(){
+    var list=FORMATS[state.mode];
+    for (var i=0;i<list.length;i++) if(list[i].id===state.format) return list[i];
+    return list[0];
+  }
+  function renderFormats(){
+    var box=el("formats"); box.innerHTML="";
+    FORMATS[state.mode].forEach(function(f,idx){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="fmt"+(f.id===state.format?" on":"");
+      b.style.animationDelay=(idx*70)+"ms";
+      b.innerHTML='<span class="radio"></span><span class="fmain"><b>'+f.name+(f.tag?'<span class="tag">'+f.tag+"</span>":"")+"</b><span>"+f.desc+'</span></span><span class="fsize">'+f.size+"</span>";
+      b.onclick=function(){ state.format=f.id; save(); renderFormats(); };
+      box.appendChild(b);
+    });
+    var f=currentFormat();
+    el("downloadBtn").textContent="Siapkan "+f.name;
+    el("fmtNote").textContent=f.big
+      ? "Ukuran di atas batas kirim bot Telegram, jadi hasil 1080p diberikan sebagai link unduh langsung."
+      : "Hasil dikirim ke chat Telegram kamu dan bisa diteruskan atau disimpan dari sana.";
+  }
+  function applyPlatform(){
+    var d=DATA[state.platform];
+    document.querySelectorAll(".platform").forEach(function(b){
+      b.classList.toggle("on",b.dataset.platform===state.platform);
+    });
+    el("url").placeholder=d.placeholder;
+    el("hintText").textContent=d.hint;
+    el("srcBadge").textContent=d.label;
+    el("vtitle").textContent=d.title;
+    el("vmeta").textContent=d.meta;
+    el("durBadge").textContent=d.dur;
+  }
+  function applyMode(){
+    document.querySelectorAll("#seg button").forEach(function(b){
+      b.classList.toggle("on",b.dataset.mode===state.mode);
+    });
+    el("seg").classList.toggle("audio",state.mode==="audio");
+    var valid=FORMATS[state.mode].some(function(f){return f.id===state.format;});
+    if(!valid) state.format = state.mode==="video" ? "720p" : "mp3";
+    renderFormats();
+  }
+  document.querySelectorAll(".platform").forEach(function(b){
+    b.onclick=function(){
+      state.platform=b.dataset.platform; save(); applyPlatform();
+      el("result").classList.remove("show");
+      el("success").classList.remove("show");
+      el("progress").classList.remove("show");
+    };
+  });
+  document.querySelectorAll("#seg button").forEach(function(b){
+    b.onclick=function(){ state.mode=b.dataset.mode; save(); applyMode(); };
+  });
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.onclick=function(){
+      if(b.dataset.tab!=="downloader") toast("Mockup ini fokus ke tab Downloader dulu.");
+    };
+  });
+  var input=el("url"), inputbox=el("inputbox");
+  input.addEventListener("focus",function(){inputbox.classList.add("focus");});
+  input.addEventListener("blur",function(){inputbox.classList.remove("focus");});
+  input.addEventListener("input",function(){
+    inputbox.classList.toggle("has",input.value.trim().length>0);
+    var v=input.value.toLowerCase(), p=null;
+    if(v.indexOf("tiktok")>-1) p="tiktok";
+    else if(v.indexOf("instagram")>-1) p="instagram";
+    else if(v.indexOf("youtu")>-1) p="youtube";
+    if(p && p!==state.platform){ state.platform=p; save(); applyPlatform(); toast("Platform terdeteksi: "+DATA[p].label); }
+  });
+  el("exampleBtn").onclick=function(){
+    input.value=DATA[state.platform].example;
+    inputbox.classList.add("has");
+    input.focus();
+  };
+  el("pasteBtn").onclick=function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t){ input.value=t; input.dispatchEvent(new Event("input")); }
+        else toast("Clipboard kosong, pakai tombol contoh saja.");
+      }).catch(function(){ toast("Clipboard tidak bisa dibaca di mockup, pakai tombol contoh."); });
+    } else toast("Clipboard tidak bisa dibaca di mockup, pakai tombol contoh.");
+  };
+  var fetching=false;
+  el("fetchBtn").onclick=function(){
+    if(fetching) return;
+    if(!input.value.trim()){
+      toast("Tempel link dulu, atau ketuk Pakai contoh.");
+      input.focus();
+      return;
+    }
+    fetching=true;
+    el("fetchBtn").disabled=true;
+    el("fetchBtn").textContent="Mengambil info media...";
+    el("result").classList.remove("show");
+    el("success").classList.remove("show");
+    el("progress").classList.remove("show");
+    el("skel").classList.add("show");
+    setTimeout(function(){
+      el("skel").classList.remove("show");
+      applyPlatform(); applyMode();
+      el("result").classList.add("show");
+      el("fetchBtn").disabled=false;
+      el("fetchBtn").textContent="Ambil Media";
+      fetching=false;
+      el("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+    },1050);
+  };
+  var preparing=false;
+  el("downloadBtn").onclick=function(){
+    if(preparing) return;
+    preparing=true;
+    var f=currentFormat();
+    el("success").classList.remove("show");
+    el("progress").classList.add("show");
+    el("downloadBtn").disabled=true;
+    el("pTitle").textContent="Menyiapkan "+f.name;
+    var pct=0;
+    var steps=[[0,"Menghubungi server..."],[22,"Mengambil media dari sumber..."],[52,state.mode==="video"?"Menggabungkan gambar dan suara...":"Mengonversi audio..."],[82,"Menyiapkan file untuk Telegram..."],[100,"Selesai."]];
+    function tick(){
+      pct=Math.min(100,pct+Math.random()*7+3);
+      el("barFill").style.width=pct+"%";
+      el("pct").textContent=Math.floor(pct)+"%";
+      var label=steps[0][1];
+      steps.forEach(function(s){ if(pct>=s[0]) label=s[1]; });
+      el("pstep").textContent=label;
+      if(pct<100){ setTimeout(tick,130); return; }
+      setTimeout(function(){
+        el("progress").classList.remove("show");
+        el("successText").innerHTML=f.name+" • "+f.size+"<br>Kirim ke chat atau simpan langsung ke HP.";
+        var suc=el("success");
+        suc.classList.remove("show");
+        void suc.offsetWidth;
+        suc.classList.add("show");
+        el("downloadBtn").disabled=false;
+        preparing=false;
+        suc.scrollIntoView({behavior:"smooth",block:"nearest"});
+      },420);
+    }
+    tick();
+  };
+  el("sendBtn").onclick=function(){ toast("Mockup: file akan dikirim ke chat Telegram kamu."); };
+  el("saveBtn").onclick=function(){ toast("Mockup: file akan tersimpan di folder Download HP."); };
+  el("againBtn").onclick=function(){
+    input.value=""; inputbox.classList.remove("has");
+    el("result").classList.remove("show");
+    el("success").classList.remove("show");
+    window.scrollTo({top:0,behavior:"smooth"});
+    setTimeout(function(){input.focus();},450);
+  };
+  document.querySelectorAll(".again").forEach(function(b){
+    b.onclick=function(){ toast("Mockup: riwayat ini bisa diunduh ulang sekali ketuk."); };
+  });
+  applyPlatform();
+  applyMode();
+})();
+</script>
+</body>
+</html>

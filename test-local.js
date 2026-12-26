@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.4.3 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.5.0 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -7,6 +7,7 @@ import {
   searchFiles, validateInitData,
 } from "./lib/aiverse.js";
 import { MINIAPP_HTML } from "./lib/miniapp-page.js";
+import { normalizeProbe, parseMediaUrl } from "./lib/downloader.js";
 
 const ADMIN = 111;
 const USER = 222;
@@ -19,7 +20,8 @@ let lastAiSystemPrompt = "";
 const redisData = new Map(); // hash/kv mock Upstash
 
 async function mockFetch(url, opts = {}) {
-  const body = opts.body ? JSON.parse(opts.body) : {};
+  const isForm = typeof FormData !== "undefined" && opts.body instanceof FormData;
+  const body = isForm ? { form: true } : (opts.body ? JSON.parse(opts.body) : {});
   if (String(url).includes("api.telegram.org/file/bot")) {
     calls.push({ method: "downloadFile", body: { url: String(url) } });
     return {
@@ -40,6 +42,11 @@ async function mockFetch(url, opts = {}) {
     }
     if (method === "getFile") {
       return { ok: true, status: 200, json: async () => ({ ok: true, result: { file_path: "photos/poster.jpg" } }) };
+    }
+    if (isForm) {
+      return { ok: true, status: 200, json: async () => ({ ok: true, result: {
+        message_id: 2, video: { file_id: "FILE_DL_HASIL" }, audio: { file_id: "FILE_DL_AUDIO" },
+      } }) };
     }
     return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: 1 } }) };
   }
@@ -95,6 +102,7 @@ const bot = createBot({
     STORAGE_CHANNEL_ID: String(CHANNEL),
     STUDIO_CHANNEL_ID: String(STUDIO_CHANNEL),
     STUDIO_WORKER_SECRET: "studio-secret-test",
+    DOWNLOADER_WORKER_SECRET: "rahasia-worker-dl-tes",
     UPSTASH_REDIS_REST_URL: "https://mock.upstash.io",
     UPSTASH_REDIS_REST_TOKEN: "mock-token",
     AI_PROVIDER: "kilo",
@@ -268,7 +276,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.4.3"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.5.0"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -355,7 +363,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.4.3");
+assert.equal(listRes.body.version, "0.5.0");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -399,8 +407,8 @@ await bot.handleUpdate(msg(USER, "/katalog"));
 const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
-assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.4.3"));
+assert.ok(MINIAPP_HTML.includes("Katalog • Studio • Downloader"));
+assert.ok(MINIAPP_HTML.includes("v0.5.0"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -646,7 +654,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.4.3");
+assert.equal(signal.body.version, "0.5.0");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -1049,4 +1057,80 @@ const scriptEnd = MINIAPP_HTML.lastIndexOf("</script>");
 new Function(MINIAPP_HTML.slice(scriptStart, scriptEnd));
 console.log("lulus 45: script Mini App valid");
 
-console.log("\nSemua tes Aiverse v0.4.3 lulus.");
+
+// 46. Downloader: validasi URL allowlist YouTube/TikTok saja
+assert.equal(parseMediaUrl("https://youtube.com/shorts/_OjU0JRFXLE").platform, "youtube");
+assert.equal(parseMediaUrl("https://youtu.be/_OjU0JRFXLE").videoId, "_OjU0JRFXLE");
+assert.equal(parseMediaUrl("https://www.tiktok.com/@vyoker.mp4/video/7723058631972818196").videoId,
+  "7723058631972818196");
+assert.equal(parseMediaUrl("https://vm.tiktok.com/ZMabc123/").platform, "tiktok");
+assert.equal(parseMediaUrl("https://instagram.com/reel/abc"), null);
+assert.equal(parseMediaUrl("https://evil.example.com/watch?v=abc"), null);
+assert.equal(parseMediaUrl("file:///etc/passwd"), null);
+console.log("lulus 46: allowlist URL downloader");
+
+// 47. Normalisasi probe yt-dlp: format, ukuran, watermark dibuang
+const probeInfo = {
+  id: "vid123", title: "Video Tes", uploader: "Vyoker", duration: 45,
+  thumbnail: "https://img.example/thumb.jpg",
+  formats: [
+    { format_id: "a1", vcodec: "none", acodec: "mp4a", ext: "m4a", filesize: 700000 },
+    { format_id: "v720", vcodec: "avc1.64001f", acodec: "none", ext: "mp4", width: 720, height: 1280, filesize: 3500000 },
+    { format_id: "v1080", vcodec: "avc1.640028", acodec: "none", ext: "mp4", width: 1080, height: 1920, filesize: 9000000 },
+    { format_id: "wm", vcodec: "avc1", acodec: "aac", ext: "mp4", width: 576, height: 1024, format_note: "watermarked", filesize: 1000000 },
+  ],
+};
+const normalized = normalizeProbe(probeInfo, "youtube");
+assert.equal(normalized.title, "Video Tes");
+const f720 = normalized.formats.video.find((f) => f.id === "720p");
+assert.equal(f720.size, 4200000);
+assert.ok(normalized.formats.audio.find((f) => f.id === "mp3").available);
+console.log("lulus 47: normalisasi probe downloader");
+
+// 48. Alur Downloader penuh: probe admin -> worker -> download ->
+// chunk -> finalize terkirim + cache; non-admin ditolak
+const dlAdminInit = makeInitData({ id: ADMIN, first_name: "Alfi" });
+const dlUserInit = makeInitData({ id: USER, first_name: "Pengguna" });
+const dl_denied = await bot.handleDownload({ initData: dlUserInit, action: "probe", url: "https://youtu.be/vid123456" });
+assert.equal(dl_denied.status, 403);
+const dl_probeRes = await bot.handleDownload({ initData: dlAdminInit, action: "probe", url: "https://youtube.com/shorts/vid123456" });
+assert.equal(dl_probeRes.status, 200);
+const probeJobId = dl_probeRes.body.job.id;
+const dl_wrongSecret = await bot.handleDownloadWorker({ secret: "salah", action: "list" });
+assert.equal(dl_wrongSecret.status, 401);
+const dl_listRes = await bot.handleDownloadWorker({ secret: "rahasia-worker-dl-tes", action: "list" });
+assert.ok(dl_listRes.body.jobs.some((j) => j.id === probeJobId));
+await bot.handleDownloadWorker({ secret: "rahasia-worker-dl-tes", action: "claim", jobId: probeJobId });
+const dl_probeDone = await bot.handleDownloadWorker({
+  secret: "rahasia-worker-dl-tes", action: "probe-done", jobId: probeJobId, probe: probeInfo,
+});
+assert.equal(dl_probeDone.body.job.status, "siap");
+const dl_dlRes = await bot.handleDownload({
+  initData: dlAdminInit, action: "download", jobId: probeJobId, mode: "video", formatId: "720p",
+});
+assert.equal(dl_dlRes.status, 200);
+const dlJobId = dl_dlRes.body.job.id;
+await bot.handleDownloadWorker({ secret: "rahasia-worker-dl-tes", action: "claim", jobId: dlJobId });
+const dl_payload = Buffer.from("isi-video-tes-".repeat(1000));
+await bot.handleDownloadWorker({
+  secret: "rahasia-worker-dl-tes", action: "chunk", jobId: dlJobId,
+  chunkIndex: 0, chunkTotal: 1, chunkData: dl_payload.toString("base64"),
+});
+calls.length = 0;
+const dl_finRes = await bot.handleDownloadWorker({
+  secret: "rahasia-worker-dl-tes", action: "finalize", jobId: dlJobId,
+  chunkTotal: 1, fileName: "Video Tes [MP4 720p].mp4", fileSize: dl_payload.length,
+});
+assert.equal(dl_finRes.body.job.status, "selesai");
+assert.ok(lastCall("sendVideo"), "hasil harus terkirim sebagai video");
+// Unduhan kedua format sama: instan dari cache file_id
+calls.length = 0;
+const dl_dlRes2 = await bot.handleDownload({
+  initData: dlAdminInit, action: "download", jobId: probeJobId, mode: "video", formatId: "720p",
+});
+assert.equal(dl_dlRes2.body.job.status, "selesai");
+assert.equal(lastCall("sendVideo").body.video, "FILE_DL_HASIL");
+assert.ok(MINIAPP_HTML.includes("tab-downloader") && MINIAPP_HTML.includes("Unduh media dari link"));
+console.log("lulus 48: alur downloader + cache file_id");
+
+console.log("\nSemua tes Aiverse v0.5.0 lulus.");
