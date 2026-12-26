@@ -1,9 +1,9 @@
-# Aiverse v0.3.4
+# Aiverse v0.4.0
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
 ditambah **chat AI gratis**, **Mini App katalog**, dan **Studio
-produksi konten** (v0.3.4).
+produksi konten** (v0.4.0).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -11,7 +11,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.3.4
+## Fitur v0.4.0
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -35,7 +35,7 @@ kena batas upload bot 50 MB.
   AI diberi tahu seluruh fitur Aiverse yang tersedia (termasuk Mini App
   katalog dan Studio) serta fitur yang belum ada; pertanyaan "fitur apa
   saja" dijawab langsung oleh bot dari daftar resmi, bukan model AI.
-- **Studio produksi konten** (khusus admin) — `/studio`, `/antrean`,
+- **Studio produksi konten** — `/studio`, `/antrean`,
   `/hasil`. Rekaman gameplay yang diupload ke channel privat
   **Aiverse Studio Storage** (bot jadi admin, kirim sebagai File/Dokumen
   supaya tidak dikompres) otomatis masuk antrean produksi di Upstash,
@@ -58,6 +58,18 @@ kena batas upload bot 50 MB.
   caption `Hasil: job-xxxx` (+ opsional `Judul Hasil: ...`): job itu
   masuk preview yang sama, `/hasil` memutar hasil terakhir
   (preview/disetujui/selesai), dan hasil revisi baru kembali ke
+- **Studio klien beta (v0.4.0)** — klien undangan (admin: `/beta <ID>`,
+  `/topup <ID> <token>`, `/ban`, `/unban`, `/klien`) mengirim rekaman
+  langsung ke bot dengan caption `Judul:`/`Game:`/`Misi:`/`Suara:`
+  (cowo/cewe)/`Catatan:`. Saldo token per akun (`/saldo`, `/riwayat`,
+  `/kode` pairing AfiStore): 1 video normal 250.000 token (setara
+  Rp500; paket coba Rp2.000 = 1M token = 4 video), tarif 250
+  token/detik kerja aktif, minimum 250 ribu, cap 500 ribu per job.
+  Token ditahan saat rekaman diterima, dipotong saat klien menyetujui
+  preview, kembali penuh bila job gagal. Job ber-pemilik: klien hanya
+  melihat antrean/hasilnya sendiri dan hanya pemilik yang bisa
+  Setujui/Revisi. Rekaman diteruskan bot ke channel Studio memakai
+  file_id. Pembelian token AfiStore adalah fase berikutnya.
   preview, tanpa membuat antrean baru. Watcher di komputer Muse
   mendeteksi job baru/revisi lewat sinyal publik
   `GET /api/studio-signal` yang hanya berisi ID job antrean/revisi,
@@ -144,7 +156,7 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.3.4`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.4.0`.
 Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
 menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
 `MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).

@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.3.4 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.4.0 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -76,6 +76,10 @@ async function mockFetch(url, opts = {}) {
         redisData.set(key, field);
         result = "OK";
       }
+    } else if (cmd === "INCRBY") {
+      const next = Number(redisData.get(key) || 0) + Number(field);
+      redisData.set(key, String(next));
+      result = next;
     } else if (cmd === "DEL") {
       result = redisData.delete(key) ? 1 : 0;
     }
@@ -189,7 +193,7 @@ await bot.handleUpdate(msg(USER, "", {
   document: { file_id: "JAHAT", file_unique_id: "uniq-jahat", file_name: "jahat.zip", file_size: 5 },
 }));
 assert.equal((await bot.store.allFiles()).length, 1, "file pengguna biasa tidak boleh terindeks");
-assert.ok(lastCall("sendMessage").body.text.includes("hanya bisa ditambahkan admin"));
+assert.ok(lastCall("sendMessage").body.text.includes("beta undangan"));
 console.log("lulus 7: unggahan pengguna biasa ditolak");
 
 // 8. Admin kirim file langsung ke bot -> terindeks
@@ -264,7 +268,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.3.4"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.4.0"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -351,7 +355,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.3.4");
+assert.equal(listRes.body.version, "0.4.0");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -396,7 +400,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog Gudang"));
-assert.ok(MINIAPP_HTML.includes("v0.3.4"));
+assert.ok(MINIAPP_HTML.includes("v0.4.0"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -460,10 +464,10 @@ const studioNotice = calls.find((c) => c.method === "sendMessage" && c.body.chat
 assert.ok(studioNotice?.body.text.includes("Rekaman Studio masuk"), studioNotice?.body.text);
 console.log("lulus 24: rekaman Studio masuk antrean, bukan katalog");
 
-// 25. Menu Studio khusus admin; antrean dan cara upload tampil
+// 25. Menu Studio admin; non-beta diarahkan minta akses beta
 calls.length = 0;
 await bot.handleUpdate(msg(USER, "/studio"));
-assert.ok(lastCall("sendMessage").body.text.includes("khusus admin"));
+assert.ok(lastCall("sendMessage").body.text.includes("beta undangan"));
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/studio"));
 const studioMenu = lastCall("sendMessage");
@@ -488,8 +492,9 @@ await bot.handleUpdate({
     message: { chat: { id: USER, type: "private" } },
   },
 });
-assert.ok(lastCall("sendMessage").body.text.includes("khusus admin"));
-console.log("lulus 25: menu Studio terkunci admin");
+assert.ok(lastCall("sendMessage").body.text.includes("Antrean Saya"));
+assert.ok(lastCall("sendMessage").body.text.includes("masih kosong"));
+console.log("lulus 25: menu Studio admin dan gerbang beta klien");
 
 // 26. API worker: secret salah ditolak, list dan update status jalan
 const badWorker = await bot.handleStudioApi({ secret: "salah", action: "list" });
@@ -609,8 +614,8 @@ await bot.handleUpdate({
     message: { chat: { id: USER, type: "private" } },
   },
 });
-assert.ok(lastCall("sendMessage").body.text.includes("khusus admin"));
-assert.equal((await bot.store.getJob(studioJobId)).status, "preview", "non-admin tidak boleh menyetujui");
+assert.ok(lastCall("sendMessage").body.text.includes("bukan milikmu"));
+assert.equal((await bot.store.getJob(studioJobId)).status, "preview", "non-pemilik tidak boleh menyetujui");
 calls.length = 0;
 await bot.handleUpdate({
   callback_query: {
@@ -641,7 +646,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.3.4");
+assert.equal(signal.body.version, "0.4.0");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -779,13 +784,204 @@ calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/ai fitur apa saja yg tersedia di aiverse"));
 const featureText = lastCall("sendMessage").body.text;
 assert.ok(featureText.includes("Mini App katalog") || featureText.includes("/katalog"), featureText);
-assert.ok(featureText.includes("<b>Studio</b> (khusus admin)"), featureText);
+assert.ok(featureText.includes("<b>Studio</b>"), featureText);
 assert.ok(featureText.includes("preview hasil: tombol Setujui/Revisi"), featureText);
-assert.ok(featureText.includes("Jadwal hari selasa jam 11 pagi di 3 platform"), featureText);
+assert.ok(featureText.includes("/saldo — saldo token"), featureText);
 assert.ok(!calls.some((c) => c.method === "editMessageText"), "pertanyaan fitur tidak boleh lewat AI");
-assert.ok(lastAiSystemPrompt.includes("Studio produksi konten khusus admin"), lastAiSystemPrompt);
+assert.ok(lastAiSystemPrompt.includes("klien beta undangan"), lastAiSystemPrompt);
 assert.ok(lastAiSystemPrompt.includes("Mini App katalog"), lastAiSystemPrompt);
 assert.ok(lastAiSystemPrompt.includes("Fitur yang belum tersedia: generate gambar"), lastAiSystemPrompt);
 console.log("lulus 36: AI tahu fitur Aiverse termasuk Studio");
 
-console.log("\nSemua tes Aiverse v0.3.4 lulus.");
+
+// 37. Beta klien: admin memberi akses + topup trial, saldo tampil
+const CLIENT = 333;
+const CLIENT2 = 444;
+calls.length = 0;
+await bot.handleUpdate(msg(CLIENT, "/studio"));
+assert.ok(lastCall("sendMessage").body.text.includes("beta undangan"));
+await bot.handleUpdate(msg(ADMIN, `/beta ${CLIENT}`));
+assert.ok(calls.some((c) => c.method === "sendMessage" && String(c.body.chat_id) === String(CLIENT)
+  && c.body.text.includes("Akses beta")));
+await bot.handleUpdate(msg(ADMIN, `/topup ${CLIENT} 1000000`));
+calls.length = 0;
+await bot.handleUpdate(msg(CLIENT, "/saldo"));
+assert.ok(lastCall("sendMessage").body.text.includes("1.000.000 token"), lastCall("sendMessage").body.text);
+assert.ok(lastCall("sendMessage").body.text.includes("cukup ±4 video"));
+await bot.handleUpdate(msg(CLIENT, "/kode"));
+assert.ok(/\b\d{6}\b/.test(lastCall("sendMessage").body.text), lastCall("sendMessage").body.text);
+console.log("lulus 37: beta, topup trial, saldo, kode pairing");
+
+// 38. Klien kirim rekaman: hold 250 ribu, diteruskan ke channel Studio,
+// job ber-owner + suara cewe; postingan channel tidak membuat job baru
+calls.length = 0;
+await bot.handleUpdate({
+  message: {
+    message_id: 9001, chat: { id: CLIENT, type: "private" },
+    from: { id: CLIENT, first_name: "Klien" },
+    document: {
+      file_id: "FILE_KLIEN", file_unique_id: "uniq-klien",
+      file_name: "lab-rahasia.mp4", mime_type: "video/mp4", file_size: 290000000,
+    },
+    caption: "Judul: Lab rahasia\nGame: Project Deadzone\nMisi: cari serum\nSuara: cewe\nCatatan: tegang",
+  },
+});
+const clientJob = (await bot.store.allJobs()).find((j) => String(j.ownerId) === String(CLIENT));
+assert.ok(clientJob, "job klien harus tercatat");
+assert.equal(clientJob.voice, "cewe");
+assert.equal(clientJob.status, "antrean");
+assert.equal(clientJob.holdTokens, 250000);
+const fwd = calls.find((c) => c.method === "sendDocument" && String(c.body.chat_id) === String(STUDIO_CHANNEL));
+assert.ok(fwd, "rekaman klien harus diteruskan ke channel Studio");
+assert.ok(fwd.body.caption.includes(`Job: ${clientJob.id}`), fwd.body.caption);
+assert.ok(calls.some((c) => c.method === "sendMessage" && String(c.body.chat_id) === String(CLIENT)
+  && c.body.text.includes("Token ditahan 250.000")));
+const jobsBeforeFwdPost = (await bot.store.allJobs()).length;
+await bot.handleUpdate({
+  channel_post: {
+    message_id: 9002, chat: { id: STUDIO_CHANNEL, type: "channel", title: "Aiverse Studio Storage" },
+    document: {
+      file_id: "FILE_KLIEN", file_unique_id: "uniq-klien",
+      file_name: "lab-rahasia.mp4", mime_type: "video/mp4", file_size: 290000000,
+    },
+    caption: fwd.body.caption,
+  },
+});
+assert.equal((await bot.store.allJobs()).length, jobsBeforeFwdPost, "postingan terusan tidak boleh jadi job baru");
+// Job aktif kedua ditolak; antrean klien lain tidak terlihat
+calls.length = 0;
+await bot.handleUpdate({
+  message: {
+    message_id: 9003, chat: { id: CLIENT, type: "private" },
+    from: { id: CLIENT, first_name: "Klien" },
+    document: {
+      file_id: "FILE_KLIEN2", file_unique_id: "uniq-klien2",
+      file_name: "lain.mp4", mime_type: "video/mp4", file_size: 1000000,
+    },
+    caption: "Judul: Lain",
+  },
+});
+assert.ok(lastCall("sendMessage").body.text.includes("job aktif"));
+await bot.handleUpdate(msg(CLIENT2, "/antrean"));
+assert.ok(lastCall("sendMessage").body.text.includes("masih kosong"), "job klien lain tidak boleh terlihat");
+console.log("lulus 38: upload klien, hold token, isolasi pemilik");
+
+// 39. Worker mulai (timer) lalu hasil balik: preview ke pemilik,
+// orang lain tidak bisa Setujui, pemilik Setujui -> potong 250 ribu
+await bot.handleStudioApi({ secret: "studio-secret-test", action: "update", jobId: clientJob.id, status: "dibedah" });
+assert.ok((await bot.store.getJob(clientJob.id)).workStartedAt, "timer harus jalan saat dibedah");
+calls.length = 0;
+await bot.handleUpdate({
+  channel_post: {
+    message_id: 9004, chat: { id: STUDIO_CHANNEL, type: "channel", title: "Aiverse Studio Storage" },
+    video: {
+      file_id: "FILE_HASIL_KLIEN", file_unique_id: "uniq-hasil-klien",
+      file_name: "short-klien.mp4", mime_type: "video/mp4", file_size: 11000000,
+      duration: 40, width: 1080, height: 1920,
+    },
+    caption: `Hasil: ${clientJob.id}\nJudul Hasil: Serum dari Lab Rahasia!`,
+  },
+});
+assert.equal((await bot.store.getJob(clientJob.id)).status, "preview");
+assert.ok(calls.some((c) => c.method === "sendVideo" && String(c.body.chat_id) === String(CLIENT)
+  && c.body.video === "FILE_HASIL_KLIEN"), "preview harus ke pemilik job");
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-klien-asing", from: { id: CLIENT2 }, data: `studio:setujui:${clientJob.id}`,
+    message: { chat: { id: CLIENT2, type: "private" } },
+  },
+});
+assert.equal((await bot.store.getJob(clientJob.id)).status, "preview", "orang lain tidak boleh menyetujui");
+calls.length = 0;
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-klien-setujui", from: { id: CLIENT }, data: `studio:setujui:${clientJob.id}`,
+    message: { chat: { id: CLIENT, type: "private" } },
+  },
+});
+const settled = await bot.store.getJob(clientJob.id);
+assert.equal(settled.status, "selesai");
+assert.equal(settled.chargedTokens, 250000);
+assert.ok(calls.some((c) => c.method === "sendMessage" && String(c.body.chat_id) === String(CLIENT)
+  && c.body.text.includes("sisa saldo 750.000 token")));
+await bot.handleUpdate(msg(CLIENT, "/riwayat"));
+assert.ok(lastCall("sendMessage").body.text.includes("Riwayat Token"));
+console.log("lulus 39: preview pemilik, potongan token, sisa saldo");
+
+// 40. Saldo kurang ditolak tanpa hold; job gagal refund penuh
+await bot.handleUpdate(msg(ADMIN, `/beta ${CLIENT2}`));
+calls.length = 0;
+await bot.handleUpdate({
+  message: {
+    message_id: 9005, chat: { id: CLIENT2, type: "private" },
+    from: { id: CLIENT2, first_name: "Klien2" },
+    document: {
+      file_id: "FILE_MISKIN", file_unique_id: "uniq-miskin",
+      file_name: "miskin.mp4", mime_type: "video/mp4", file_size: 1000000,
+    },
+    caption: "Judul: Miskin",
+  },
+});
+assert.ok(lastCall("sendMessage").body.text.includes("Saldo token kurang"));
+await bot.handleUpdate(msg(ADMIN, `/topup ${CLIENT2} 250000`));
+await bot.handleUpdate({
+  message: {
+    message_id: 9006, chat: { id: CLIENT2, type: "private" },
+    from: { id: CLIENT2, first_name: "Klien2" },
+    document: {
+      file_id: "FILE_GAGAL", file_unique_id: "uniq-gagal",
+      file_name: "gagal.mp4", mime_type: "video/mp4", file_size: 1000000,
+    },
+    caption: "Judul: Bakal Gagal",
+  },
+});
+const failJob = (await bot.store.allJobs()).find((j) => String(j.ownerId) === String(CLIENT2));
+assert.ok(failJob);
+await bot.handleStudioApi({ secret: "studio-secret-test", action: "update", jobId: failJob.id, status: "gagal" });
+calls.length = 0;
+await bot.handleUpdate(msg(CLIENT2, "/saldo"));
+assert.ok(lastCall("sendMessage").body.text.includes("250.000 token"), "hold job gagal harus kembali penuh");
+console.log("lulus 40: saldo kurang ditolak, gagal refund penuh");
+
+// 41. Revisi klien: catatan teks bebas tersimpan ke job
+await bot.handleUpdate({
+  message: {
+    message_id: 9007, chat: { id: CLIENT, type: "private" },
+    from: { id: CLIENT, first_name: "Klien" },
+    document: {
+      file_id: "FILE_REVISI_KLIEN", file_unique_id: "uniq-revisi-klien",
+      file_name: "revisi.mp4", mime_type: "video/mp4", file_size: 1000000,
+    },
+    caption: "Judul: Minta Revisi\nSuara: cowo",
+  },
+});
+const revJob = (await bot.store.allJobs())
+  .find((j) => String(j.ownerId) === String(CLIENT) && j.status === "antrean");
+assert.ok(revJob);
+await bot.handleStudioApi({
+  secret: "studio-secret-test", action: "update", jobId: revJob.id,
+  status: "preview", resultFileId: "FILE_PREVIEW_REVISI", resultTitle: "Minta Revisi",
+});
+await bot.handleUpdate({
+  callback_query: {
+    id: "cb-klien-revisi", from: { id: CLIENT }, data: `studio:revisi:${revJob.id}`,
+    message: { chat: { id: CLIENT, type: "private" } },
+  },
+});
+assert.equal((await bot.store.getJob(revJob.id)).status, "revisi");
+await bot.handleUpdate(msg(CLIENT, "subtitle bagian akhir kurang besar"));
+assert.equal((await bot.store.getJob(revJob.id)).revisionNote, "subtitle bagian akhir kurang besar");
+console.log("lulus 41: revisi dan catatan klien tersimpan");
+
+// 42. Panel admin klien + ban
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "/klien"));
+assert.ok(lastCall("sendMessage").body.text.includes(String(CLIENT)));
+await bot.handleUpdate(msg(ADMIN, `/ban ${CLIENT2}`));
+calls.length = 0;
+await bot.handleUpdate(msg(CLIENT2, "/studio"));
+assert.ok(lastCall("sendMessage").body.text.includes("beta undangan"));
+await bot.handleUpdate(msg(ADMIN, `/unban ${CLIENT2}`));
+console.log("lulus 42: panel klien dan ban jalan");
+
+console.log("\nSemua tes Aiverse v0.4.0 lulus.");

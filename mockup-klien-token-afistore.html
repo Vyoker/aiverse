@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Aiverse Klien — Token via AfiStore QRIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b0e1a;color:#eef1ff;padding:24px 14px 48px}
+  h1{font-size:22px;text-align:center}
+  .sub{text-align:center;color:#9aa6cc;font-size:13px;margin:6px auto 22px;max-width:640px;line-height:1.5}
+  .grid{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start}
+  .phone{width:330px;max-width:94vw;background:linear-gradient(160deg,#141a33,#0e1226);border:1px solid #2a3468;border-radius:26px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8fa2e8;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .orb{width:38px;height:38px;border-radius:12px;background:conic-gradient(from 210deg,#2f7bff,#8b3dff,#ff3355,#2f7bff);flex:none}
+  .brand b{font-size:17px;display:block}
+  .brand span{font-size:11.5px;color:#9aa6cc}
+  .card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:13px;margin-bottom:10px}
+  .paket{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .paket b{font-size:15px}
+  .paket small{display:block;color:#9aa6cc;font-size:11.5px;margin-top:2px;line-height:1.45}
+  .harga{text-align:right;flex:none}
+  .harga b{font-size:16px;color:#7fd0ff}
+  .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:99px;background:linear-gradient(90deg,#2f7bff,#8b3dff);color:#fff;margin-bottom:5px}
+  .btn{display:block;width:100%;text-align:center;border:0;cursor:pointer;padding:12px;border-radius:13px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(90deg,#2f7bff,#8b3dff 55%,#ff3355)}
+  .btn.ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+  .btnrow{display:flex;gap:8px}.btnrow .btn{flex:1}
+  .note{font-size:11.5px;color:#9aa6cc;line-height:1.55}
+  .ok{color:#4ade80}.warn{color:#fbbf24}
+  .qr{width:190px;height:190px;margin:10px auto;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#111;font-weight:800;text-align:center;font-size:15px;line-height:1.5;padding:14px}
+  .nominal{text-align:center;font-size:26px;font-weight:800;color:#7fd0ff}
+  .nominal small{display:block;font-size:11px;color:#9aa6cc;font-weight:400;margin-top:3px;line-height:1.5}
+  .input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font-size:15px;letter-spacing:.35em;text-align:center;margin-bottom:10px}
+  .chat{display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:88%;padding:10px 12px;border-radius:15px;font-size:13px;line-height:1.6;white-space:pre-line}
+  .msg.bot{background:#1c2450;border-bottom-left-radius:4px;align-self:flex-start}
+  .msg.me{background:linear-gradient(120deg,#2456c8,#6d2fd6);border-bottom-right-radius:4px;align-self:flex-end}
+  .msg code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .saldo{font-size:30px;font-weight:800}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 4px}
+  .bar i{display:block;height:100%;width:75%;background:linear-gradient(90deg,#2f7bff,#8b3dff,#ff3355)}
+  .row{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+  .row:last-child{border-bottom:0}
+  .foot{max-width:760px;margin:26px auto 0;font-size:12.5px;color:#9aa6cc;line-height:1.7}
+  .foot b{color:#eef1ff}
+</style>
+</head>
+<body>
+<h1>Mockup Aiverse untuk Klien</h1>
+<p class="sub">Token dibeli di AfiStore (web browser, QRIS AfiStore), terhubung ke Telegram lewat kode pairing, dikerjakan worker Muse. Bot dan Mini App tidak menampilkan pembayaran. Ini mockup tampilan, belum dibangun.</p>
+
+<div class="grid">
+
+  <!-- 1. AFISTORE PRODUK -->
+  <section class="phone">
+    <div class="tag">1 · AfiStore — web browser</div>
+    <div class="brand"><div class="orb"></div><div><b>AfiStore</b><span>Token Aiverse Studio</span></div></div>
+    <p class="note" style="margin-bottom:12px">Rekaman gameplay kamu jadi Short siap upload: narasi suara AI, subtitle sinkron, thumbnail, judul dan hashtag. Kirim rekaman lewat Telegram, hasil kembali ke Telegram.</p>
+    <div class="card paket">
+      <div><span class="badge">SEKALI PER AKUN</span><b>Paket Coba</b><small>1.000.000 token<br>Cukup untuk 4 video</small></div>
+      <div class="harga"><b>Rp2.000</b><small style="color:#9aa6cc;font-size:11px">QRIS</small></div>
+    </div>
+    <div class="card paket">
+      <div><b>Paket Kreator</b><small>5.000.000 token<br>Cukup untuk 20 video</small></div>
+      <div class="harga"><b>Rp10.000</b><small style="color:#9aa6cc;font-size:11px">QRIS</small></div>
+    </div>
+    <div class="card paket">
+      <div><b>Paket Studio</b><small>12.500.000 token<br>Cukup untuk 50 video</small></div>
+      <div class="harga"><b>Rp25.000</b><small style="color:#9aa6cc;font-size:11px">QRIS</small></div>
+    </div>
+    <div class="card"><span class="ok">●</span> <b>Antrean dibuka</b><div class="note">3 dari 10 slot produksi terisi. Penjualan tutup otomatis saat antrean penuh, supaya token tidak terjual melebihi kemampuan produksi.</div></div>
+    <button class="btn">Beli Paket Coba</button>
+    <p class="note" style="margin-top:10px">1 video normal memakai 250.000 token. Video yang pengerjaannya lebih lama memakai token lebih banyak sesuai waktu kerja.</p>
+  </section>
+
+  <!-- 2. CHECKOUT QRIS AFISTORE -->
+  <section class="phone">
+    <div class="tag">2 · Checkout — QRIS AfiStore</div>
+    <div class="brand"><div class="orb"></div><div><b>Checkout AfiStore</b><span>Paket Coba · 1.000.000 token</span></div></div>
+    <p class="note">Masukkan kode pairing dari bot Telegram kamu. Ketik <b>/kode</b> di @AiversecBot untuk mendapatkannya.</p>
+    <div class="input" style="margin-top:10px">482913</div>
+    <div class="card">
+      <div class="nominal">Rp2.137<small>Total bayar termasuk kode unik 137.<br>Bayar tepat sampai digit terakhir agar pembayaranmu mudah dicocokkan.</small></div>
+      <div class="qr">QRIS<br>AFISTORE<br><span style="font-size:11px;font-weight:400">(gambar QRIS statis AfiStore yang sudah ada)</span></div>
+      <p class="note" style="text-align:center">Scan dengan aplikasi bank atau e-wallet apa pun.<br>Order berlaku 30 menit.</p>
+    </div>
+    <button class="btn">Saya Sudah Bayar</button>
+    <div class="card" style="margin-top:10px"><span class="warn">●</span> <b>Menunggu verifikasi</b><div class="note">Pembayaran dicek manual dari mutasi AfiStore, biasanya di jam aktif admin. Token masuk otomatis ke akun Telegram kamu sesudah terverifikasi, dan bot akan memberi tahu. Screenshot bukti bayar saja tidak cukup, yang dicocokkan adalah mutasi masuk.</div></div>
+  </section>
+
+  <!-- 3. BOT TELEGRAM -->
+  <section class="phone">
+    <div class="tag">3 · Bot Telegram @AiversecBot</div>
+    <div class="chat">
+      <div class="msg me">/kode</div>
+      <div class="msg bot"><b>Kode pairing AfiStore</b>
+├ <code>482913</code>
+└ Berlaku 15 menit, masukkan di checkout AfiStore</div>
+      <div class="msg bot"><b>Saldo token masuk</b>
+├ +1.000.000 token · Paket Coba
+└ Saldo sekarang 1.000.000 token</div>
+      <div class="msg me">[video rekaman 2:39 · 290 MB]
+Judul: Lab rahasia
+Game: Project Deadzone
+Misi: cari serum
+Suara: cowo
+Catatan: tegang, jangan spoiler akhir</div>
+      <div class="msg bot"><b>Rekaman masuk antrean</b>
+├ Job <code>job-a1b2c3</code> · posisi antrean 2
+├ Token ditahan 250.000
+└ Estimasi selesai hari ini, preview dikirim ke chat ini</div>
+      <div class="msg bot"><b>Preview siap</b>
+[video Short 0:40]
+├ Waktu kerja 9 menit 42 detik
+├ Token terpakai 250.000 (minimum per video)
+└ Sisa saldo 750.000 token</div>
+      <div class="btnrow"><button class="btn">Setujui</button><button class="btn ghost">Revisi</button></div>
+      <div class="msg bot"><b>Selesai</b>
+├ File final + thumbnail terkirim
+├ Judul, deskripsi, hashtag siap salin
+└ Upload ke channel kamu sendiri kapan pun</div>
+    </div>
+  </section>
+
+  <!-- 4. MINI APP -->
+  <section class="phone">
+    <div class="tag">4 · Mini App — tanpa pembayaran</div>
+    <div class="brand"><div class="orb"></div><div><b>Aiverse Studio</b><span>Saldo, antrean, hasil</span></div></div>
+    <div class="card">
+      <div class="note">Saldo token</div>
+      <div class="saldo">750.000</div>
+      <div class="bar"><i></i></div>
+      <div class="note">Cukup untuk 3 video lagi</div>
+    </div>
+    <div class="card">
+      <b>Antrean saya</b>
+      <div class="row"><span>Lab rahasia</span><span class="ok">Preview siap</span></div>
+      <div class="row"><span>Rumah rawa</span><span>Antrean posisi 2</span></div>
+    </div>
+    <div class="card">
+      <b>Hasil terakhir</b>
+      <div class="row"><span>Zombie paling aneh</span><span>0:40 · selesai</span></div>
+      <div class="row"><span>Token terpakai</span><span>250.000</span></div>
+    </div>
+    <div class="btnrow"><button class="btn">Kirim Rekaman</button><button class="btn ghost">Riwayat Token</button></div>
+    <p class="note" style="margin-top:10px">Mini App tidak menjual token. Pembelian hanya di AfiStore lewat browser.</p>
+  </section>
+
+</div>
+
+<div class="foot">
+  <b>Alur utuhnya:</b> klien beli di AfiStore dan bayar QRIS AfiStore dengan nominal unik, admin mencocokkan mutasi lalu menyetujui order, token masuk ke akun Telegram klien lewat kode pairing, klien kirim rekaman ke bot, worker Muse memproduksi dengan suara universal cowo/cewe, preview Setujui/Revisi kembali ke klien, hasil final dikirim untuk diupload sendiri. Penjualan tutup otomatis saat antrean 10 job. Verifikasi manual adalah tahap beta; gateway QRIS otomatis menyusul bila volume membuktikan perlu.
+</div>
+</body>
+</html>
