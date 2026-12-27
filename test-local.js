@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.5.1 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.6.0 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -206,7 +206,7 @@ console.log("lulus 7: unggahan pengguna biasa ditolak");
 
 // 8. Admin kirim file langsung ke bot -> terindeks
 await bot.handleUpdate(msg(ADMIN, "", {
-  document: { file_id: "FILE_APK", file_unique_id: "uniq-apk", file_name: "zona-penyintas-v0.5.0.apk", file_size: 38666240 },
+  document: { file_id: "FILE_APK", file_unique_id: "uniq-apk", file_name: "zona-penyintas-v0.5.0.zip", file_size: 38666240 },
   caption: "Zona Penyintas v0.5.0",
 }));
 files = await bot.store.allFiles();
@@ -276,7 +276,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.5.1"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.6.0"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -363,7 +363,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.5.1");
+assert.equal(listRes.body.version, "0.6.0");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -408,7 +408,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog • Studio • Downloader"));
-assert.ok(MINIAPP_HTML.includes("v0.5.1"));
+assert.ok(MINIAPP_HTML.includes("v0.6.0"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -654,7 +654,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.5.1");
+assert.equal(signal.body.version, "0.6.0");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -1133,4 +1133,57 @@ assert.equal(lastCall("sendVideo").body.video, "FILE_DL_HASIL");
 assert.ok(MINIAPP_HTML.includes("tab-downloader") && MINIAPP_HTML.includes("Unduh media dari link"));
 console.log("lulus 48: alur downloader + cache file_id");
 
-console.log("\nSemua tes Aiverse v0.5.1 lulus.");
+// 49. Mode Modder: APK admin masuk antrean, worker claim + prepare +
+// chunk, laporan balik bertombol opsi, opsi butuh detail, selesai
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "", {
+  document: { file_id: "FILE_APK_MODDER", file_unique_id: "uniq-apk-modder",
+    file_name: "game-tes.apk", mime_type: "application/vnd.android.package-archive",
+    file_size: 5 * 1024 * 1024 },
+  caption: "cek engine dan izinnya",
+}));
+assert.ok(lastCall("sendMessage").body.text.includes("APK masuk antrean Modder"));
+const modSignal = await bot.handleModderSignal();
+assert.equal(modSignal.body.antrean.length, 1);
+const modJobId = modSignal.body.antrean[0];
+const modWrong = await bot.handleModderWorker({ secret: "salah", action: "list" });
+assert.equal(modWrong.status, 401);
+const modList = await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "list" });
+assert.equal(modList.body.jobs[0].id, modJobId);
+assert.ok(!JSON.stringify(modList.body).includes("FILE_APK_MODDER"), "worker list tidak boleh membocorkan fileId");
+await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "claim", jobId: modJobId });
+const modPrep = await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "prepare", jobId: modJobId });
+assert.equal(modPrep.body.total, 1);
+assert.ok(modPrep.body.sha256);
+const modChunk = await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "chunk-get", jobId: modJobId, chunkIndex: 0 });
+assert.equal(Buffer.from(modChunk.body.data, "base64").toString(), "JPEG-POSTER");
+calls.length = 0;
+const modReport = await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "report", jobId: modJobId,
+  report: "Engine Unity, 12 izin, server api.example.com" });
+assert.equal(modReport.body.job.status, "laporan");
+const modMsg = lastCall("sendMessage").body;
+assert.ok(modMsg.text.includes("Hasil bedah Modder"));
+assert.ok(JSON.stringify(modMsg.reply_markup).includes(`modder:aset:${modJobId}`));
+assert.ok(JSON.stringify(modMsg.reply_markup).includes(`modder:selesai:${modJobId}`));
+// Opsi butuh detail: tombol string lalu teks bebas jadi detail job
+await bot.handleUpdate({ callback_query: { id: "cb1", from: { id: ADMIN },
+  message: { chat: { id: ADMIN, type: "private" } }, data: `modder:string:${modJobId}` } });
+await bot.handleUpdate(msg(ADMIN, "cari URL server login"));
+const modList2 = await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "list" });
+assert.equal(modList2.body.jobs[0].task, "string");
+assert.equal(modList2.body.jobs[0].detail, "cari URL server login");
+// APK terlalu besar ditolak dengan penjelasan
+calls.length = 0;
+await bot.handleUpdate(msg(ADMIN, "", {
+  document: { file_id: "FILE_APK_BESAR", file_unique_id: "uniq-apk-besar",
+    file_name: "besar.apk", file_size: 30 * 1024 * 1024 },
+}));
+assert.ok(lastCall("sendMessage").body.text.includes("20 MB"));
+assert.equal((await bot.handleModderSignal()).body.antrean.length, 1);
+// Selesai menutup job
+await bot.handleUpdate({ callback_query: { id: "cb2", from: { id: ADMIN },
+  message: { chat: { id: ADMIN, type: "private" } }, data: `modder:selesai:${modJobId}` } });
+assert.equal((await bot.handleModderSignal()).body.counts.selesai, 1);
+console.log("lulus 49: Mode Modder APK antrean, laporan opsi, detail, selesai");
+
+console.log("\nSemua tes Aiverse v0.6.0 lulus.");

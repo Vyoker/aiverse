@@ -1,1 +1,1 @@
-{"functions": {"api/webhook.js": {"maxDuration": 60}, "api/catalog.js": {"maxDuration": 30}, "api/thumb.js": {"maxDuration": 30}, "api/download.js": {"maxDuration": 30}, "api/dl-worker.js": {"maxDuration": 120}}}
+{"functions": {"api/webhook.js": {"maxDuration": 60}, "api/catalog.js": {"maxDuration": 30}, "api/thumb.js": {"maxDuration": 30}, "api/download.js": {"maxDuration": 30}, "api/dl-worker.js": {"maxDuration": 120}, "api/modder-worker.js": {"maxDuration": 120}}}

@@ -1,9 +1,10 @@
-# Aiverse v0.5.1
+# Aiverse v0.6.0
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
 ditambah **chat AI gratis**, **Mini App katalog**, dan **Studio
-produksi konten**, dan **Downloader YouTube/TikTok beta admin** (v0.5.1).
+produksi konten**, dan **Downloader YouTube/TikTok beta admin** (v0.5.1), dan **Mode Modder
+bedah APK beta admin** (v0.6.0).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -11,7 +12,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.5.1
+## Fitur v0.6.0
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -89,6 +90,17 @@ kena batas upload bot 50 MB.
   maksimal 60 menit, hasil maksimal 48 MB, satu job aktif, tanpa
   playlist/privat/berbayar/DRM, tanpa cookies. Instagram belum
   didukung (spike dari VM timeout).
+- **Mode Modder (v0.6.0, beta khusus admin)** — perintah `/modder`,
+  lalu admin kirim file APK sebagai dokumen (maks 20 MB, batas unduh
+  bot) dengan caption pertanyaan opsional. Job masuk antrean Upstash,
+  watcher di komputer Muse membangunkan Muse yang membongkar APK
+  memakai skill REA (1 part = 1 target + 1 pertanyaan), lalu laporan
+  atau file hasil dikirim balik ke Telegram disertai tombol opsi
+  lanjutan: laporan lengkap, ekstrak aset, cari string/URL, bedah
+  class/fungsi, bandingkan versi, selesai + hapus file. API worker
+  `POST /api/modder-worker` memakai secret yang sama dengan
+  Downloader; sinyal publik `GET /api/modder-signal` hanya ID antrean.
+  SOP lengkap di `MODE-MODDER.md`.
 - Admin: `/status`, `/hapus <id/judul>`, `/index` (balas pesan file),
   kirim file langsung ke bot untuk mengindeks.
 - Pengguna biasa tidak bisa menambahkan file; anti-spam dan anti-duplikat
@@ -169,7 +181,7 @@ Import repo di [vercel.com](https://vercel.com), framework preset
 | `AI_MODEL` | `kilo-auto/free` |
 
 Deploy, catat alamatnya, misalnya `https://aiverse.vercel.app`.
-Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.5.1`.
+Buka alamat itu di browser: harus tampil JSON `Aiverse` versi `0.6.0`.
 Mini App katalog ada di `/api/app` pada alamat yang sama; tombol bot
 menunjuk ke sana secara bawaan, bisa diganti lewat env opsional
 `MINIAPP_URL` (alamat penuh) atau `PUBLIC_URL` (alamat dasar).
