@@ -1,4 +1,4 @@
-// Tes lokal Aiverse v0.6.3 — Telegram, Redis, dan AI semuanya mock.
+// Tes lokal Aiverse v0.6.4 — Telegram, Redis, dan AI semuanya mock.
 // Jalankan: node test-local.js
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
@@ -276,7 +276,7 @@ assert.ok(indexedText.includes("├ Ukuran: 75,31 MB"), indexedText);
 calls.length = 0;
 await bot.handleUpdate(msg(ADMIN, "/status"));
 const statusText = lastCall("sendMessage").body.text;
-assert.ok(statusText.includes("Status Aiverse v0.6.3"), statusText);
+assert.ok(statusText.includes("Status Aiverse v0.6.4"), statusText);
 assert.ok(statusText.includes("├ File: "), statusText);
 assert.ok(statusText.includes("├ Index: Upstash • persisten"), statusText);
 assert.ok(statusText.includes("├ Channel: terkunci •••0999"), statusText);
@@ -363,7 +363,7 @@ console.log("lulus 18: validasi initData Mini App");
 // 19. Katalog list aman: tanpa fileId/token, poster bertanda tangan
 const listRes = await bot.handleCatalog({ initData: userInit, action: "list" });
 assert.equal(listRes.status, 200);
-assert.equal(listRes.body.version, "0.6.3");
+assert.equal(listRes.body.version, "0.6.4");
 const listJson = JSON.stringify(listRes.body);
 assert.ok(!listJson.includes("FILE_ANIME") && !listJson.includes("THUMB_ANIME"), listJson);
 assert.ok(!listJson.includes("test-token") && !listJson.includes("fileId"), listJson);
@@ -408,7 +408,7 @@ const katalogMsg = lastCall("sendMessage");
 assert.equal(katalogMsg.body.reply_markup.inline_keyboard[0][0].text, "Buka Katalog");
 assert.ok(katalogMsg.body.reply_markup.inline_keyboard[0][0].web_app.url.endsWith("/api/app"));
 assert.ok(MINIAPP_HTML.includes("Katalog • Studio • Downloader"));
-assert.ok(MINIAPP_HTML.includes("v0.6.3"));
+assert.ok(MINIAPP_HTML.includes("v0.6.4"));
 assert.ok(MINIAPP_HTML.includes("telegram-web-app.js"));
 assert.ok(MINIAPP_HTML.includes("Kirim ke chat saya"));
 assert.ok(MINIAPP_HTML.includes("Request file"));
@@ -654,7 +654,7 @@ const studioJob2Id = jobs.find((j) => j.id !== studioJobId).id;
 const signal = await bot.handleStudioSignal();
 assert.equal(signal.status, 200);
 assert.equal(signal.body.ok, true);
-assert.equal(signal.body.version, "0.6.3");
+assert.equal(signal.body.version, "0.6.4");
 assert.deepEqual(signal.body.antrean, [studioJob2Id]);
 assert.deepEqual(signal.body.revisi, [studioJobId]);
 assert.deepEqual(signal.body.jadwal, []);
@@ -1145,7 +1145,7 @@ await bot.handleUpdate(msg(ADMIN, "", {
 assert.ok(lastCall("sendMessage").body.text.includes("APK masuk antrean Modder"));
 const modSignal = await bot.handleModderSignal();
 assert.equal(modSignal.body.antrean.length, 1);
-const modJobId = modSignal.body.antrean[0];
+const modJobId = modSignal.body.antrean[0].id;
 const modWrong = await bot.handleModderWorker({ secret: "salah", action: "list" });
 assert.equal(modWrong.status, 401);
 const modList = await bot.handleModderWorker({ secret: "rahasia-worker-dl-tes", action: "list" });
@@ -1200,7 +1200,7 @@ assert.equal(modSignal2.body.antrean.length, 1);
 assert.ok(lastCall("sendMessage").body.text.includes("dari-channel.apk"));
 await bot.handleUpdate({ callback_query: { id: "cb3", from: { id: ADMIN },
   message: { chat: { id: ADMIN, type: "private" } },
-  data: `modder:selesai:${modSignal2.body.antrean[0]}` } });
+  data: `modder:selesai:${modSignal2.body.antrean[0].id}` } });
 // Job Studio lama berisi APK diselamatkan jadi job Modder
 await bot.store.putJob({ id: "job-aaaaaaaaaa", title: "salah.apk", fileId: "FILE_APK_SALAH",
   fileName: "salah.apk", size: 3 * 1024 * 1024, status: "antrean",
@@ -1213,4 +1213,4 @@ assert.equal((await bot.store.getJob("job-aaaaaaaaaa")).status, "selesai");
 assert.equal((await bot.handleModderSignal()).body.antrean.length, 1);
 console.log("lulus 50: APK channel Studio ke Modder + rescue job salah tempat");
 
-console.log("\nSemua tes Aiverse v0.6.3 lulus.");
+console.log("\nSemua tes Aiverse v0.6.4 lulus.");
