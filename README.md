@@ -1,10 +1,10 @@
-# Aiverse v0.6.5
+# Aiverse v0.6.6
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
 ditambah **chat AI gratis**, **Mini App katalog**, dan **Studio
 produksi konten**, dan **Downloader YouTube/TikTok beta admin** (v0.5.1), dan **Mode Modder
-bedah APK beta admin** (v0.6.5).
+bedah APK beta admin** (v0.6.6).
 
 Cara kerja downloader-nya: file disimpan sekali di channel gudang privat,
 bot mengindeksnya otomatis, lalu pengguna mencari judul dan bot meneruskan
@@ -12,7 +12,7 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.6.5
+## Fitur v0.6.6
 
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
@@ -89,8 +89,11 @@ kena batas upload bot 50 MB.
   yang sama berikutnya instan. Batas beta: khusus admin, durasi
   maksimal 60 menit, hasil maksimal 48 MB, satu job aktif, tanpa
   playlist/privat/berbayar/DRM, tanpa cookies. Instagram belum
-  didukung (spike dari VM timeout).
-- **Mode Modder (v0.6.5, beta khusus admin)** — perintah `/modder`,
+  didukung (spike dari VM timeout). Sejak v0.6.6 worker mengirim
+  heartbeat tiap 20 detik dan job aktif yang tidak bergerak >90 detik
+  (worker mati di tengah jalan) otomatis diambil ulang worker
+  berikutnya, tidak nyangkut di 0%.
+- **Mode Modder (v0.6.6, beta khusus admin)** — perintah `/modder`,
   lalu admin kirim file APK sebagai dokumen (maks 20 MB, batas unduh
   bot) dengan caption pertanyaan opsional. Job masuk antrean Upstash,
   watcher di komputer Muse membangunkan Muse yang membongkar APK
