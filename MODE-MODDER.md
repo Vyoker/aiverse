@@ -11,7 +11,9 @@ Alfi kirim APK (dokumen, maks 20 MB) + caption pertanyaan ke @AiversecBot
 → bot mencatat job Modder (antrean) di Upstash
 → hook watcher aiverse-modder-watcher mengecek sinyal tiap 1 menit
 → Muse di VM bangun, claim job lewat modder-client.mjs
-→ download APK (prepare + chunk dari Vercel, SHA-256 dicek)
+→ download APK (prepare + chunk dari Vercel, SHA-256 dicek); APK/APKM
+  di atas 20 MB masuk lewat channel Studio Storage dan diunduh worker
+  lewat Telegram Web (hanya channel itu), bukan getFile bot
 → bedah dengan skill rea-agent-muse, aturan 1 part = 1 target +
   1 pertanyaan + 1 provider, satu analisis berat dalam satu waktu
 → laporan ringkas dikirim balik ke Telegram (report) atau file hasil
