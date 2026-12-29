@@ -1,4 +1,4 @@
-# Aiverse v0.6.6
+# Aiverse v0.6.7
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
@@ -12,8 +12,15 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.6.6
+## Fitur v0.6.7
 
+- **Trigger topup Vplaystore** (v0.6.7) — endpoint publik
+  `POST /api/vplay-topup` menerima order topup saldo dari APK
+  Vplaystore saat pembeli menekan "Saya Sudah Bayar": nominal
+  Rp3.000/Rp5.000/Rp10.000 divalidasi, bonus promo top up pertama
+  25% dihitung server, order disimpan di Upstash
+  (`vplaystore:topups`, dedupe per kode order), dan admin langsung
+  dinotifikasi lewat Telegram untuk verifikasi mutasi AfiStore.
 - **Mini App katalog** — tombol **Buka Katalog** di `/start` atau perintah
   `/katalog`: grid poster 2 kolom, pencarian, chip kategori
   Film/Anime/Musik/Dokumen/APK, ketuk kartu lalu **Kirim ke chat saya**.
