@@ -9,5 +9,6 @@ export default function handler(req, res) {
     miniapp: "/api/app",
     studio: "/api/studio",
     studioSignal: "/api/studio-signal",
+    vplayTopup: "/api/vplay-topup",
   });
 }
