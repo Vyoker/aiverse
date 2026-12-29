@@ -1,0 +1,14 @@
+# Function lama yang sudah digabung ke api/index.js, api/worker.js,
+# dan api/miniapp.js lewat rewrite vercel.json. File-nya tetap di repo
+# sebagai riwayat, tapi tidak ikut deploy supaya tidak memakan kuota
+# 12 Serverless Function paket Hobby.
+api/app.js
+api/avatar.js
+api/catalog.js
+api/dl-worker.js
+api/download.js
+api/modder-signal.js
+api/modder-worker.js
+api/studio-signal.js
+api/studio.js
+api/thumb.js
