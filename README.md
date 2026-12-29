@@ -1,4 +1,4 @@
-# Aiverse v0.6.8
+# Aiverse v0.6.9
 
 **Aiverse — Assistant Intelligent Multiverse.** Bot Telegram serba bisa.
 Modul pertama: **downloader** dari gudang channel Telegram milik sendiri,
@@ -12,8 +12,13 @@ file yang sama memakai `file_id` Telegram. Bot tidak mengunduh dan tidak
 mengunggah ulang, jadi file 1–2 GB terkirim secepat forward biasa dan tidak
 kena batas upload bot 50 MB.
 
-## Fitur v0.6.8
+## Fitur v0.6.9
 
+- **Keputusan topup Vplaystore** (v0.6.9) — notifikasi topup kini
+  bertombol **Setujui/Tolak**; balasan teks admin seperti "oke acc"
+  mengutip notifikasi juga dipahami sebagai persetujuan (tidak jatuh
+  ke chat AI). Status order bisa dicek aplikasi lewat
+  `GET /api/vplay-topup?code=VP-XXXXXX`.
 - **Function diringkas** (v0.6.8) — 12 function lama digabung jadi
   4 function aktif (`api/index.js`, `api/webhook.js`, `api/worker.js`,
   `api/miniapp.js`) lewat rewrite `vercel.json`; semua URL publik

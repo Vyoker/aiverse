@@ -21,10 +21,15 @@ async function jsonRoute(res, label, run) {
 
 async function handleVplayTopupRoute(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") {
     res.status(204).end();
+    return;
+  }
+  if (req.method === "GET") {
+    // Cek status order: aplikasi menanyakan hasil verifikasi admin.
+    await jsonRoute(res, "Status topup", () => bot.handleVplayTopupStatus(req.query?.code));
     return;
   }
   if (req.method !== "POST") {
